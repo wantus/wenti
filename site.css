@@ -1,6 +1,6 @@
 /* ============================================================
    南开滨海文体部 · 全站共享样式
-   玻璃质感 / 一体化顶部导航 / 桌面+手机响应式
+   顶部部徽胶囊 + 底部悬浮玻璃胶囊 / 页内分段视图 / 双端响应式
    ============================================================ */
 
 :root {
@@ -12,7 +12,7 @@
   --text: #eceaf5;
   --text-light: #9b9ab4;
   --glass: rgba(255,255,255,0.08);
-  --glass-border: rgba(255,255,255,0.16);
+  --glass-border: rgba(255,255,255,0.18);
   --shadow: 0 4px 24px rgba(0,0,0,0.3);
   --shadow-hover: 0 10px 34px rgba(0,0,0,0.42);
   --radius: 20px;
@@ -40,45 +40,49 @@ body {
   50% { background-position: 100% 50%; }
 }
 
-/* ---------- 一体化顶部玻璃导航 ---------- */
-.topnav {
+/* ---------- 顶部部徽胶囊 ---------- */
+.top-brand {
+  display: flex;
+  justify-content: center;
+  padding: 16px 24px 0;
   position: sticky;
-  top: 0;
+  top: 16px;
   z-index: 100;
-  backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
-  -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
-  background: linear-gradient(135deg, rgba(38,34,58,0.72) 0%, rgba(30,28,48,0.62) 100%);
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: 0 8px 30px rgba(0,0,0,0.18);
   animation: fadeInDown 0.6s ease-out both;
 }
 
-.topnav-inner {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 12px 24px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.brand {
+.top-brand .brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 10px 22px;
+  border-radius: 100px;
   text-decoration: none;
-  flex-shrink: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,0.08) 0%,
+    rgba(184,165,224,0.06) 50%,
+    rgba(255,255,255,0.04) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.15),
+    inset 0 -1px 0 rgba(255,255,255,0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.top-brand .brand:hover { transform: translateY(-2px); }
 
-.brand img {
-  width: 34px;
-  height: 34px;
+.top-brand .brand img {
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   object-fit: cover;
   box-shadow: 0 0 16px rgba(184,165,224,0.25);
 }
 
-.brand span {
+.top-brand .brand span {
   font-size: 17px;
   font-weight: 600;
   letter-spacing: 1px;
@@ -88,50 +92,98 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-.navlinks {
+/* ---------- 底部悬浮玻璃胶囊导航 ---------- */
+.bottom-nav {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 8px 10px;
+  border-radius: 100px;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,0.09) 0%,
+    rgba(184,165,224,0.06) 50%,
+    rgba(255,255,255,0.04) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.28),
+    inset 0 1px 0 rgba(255,255,255,0.15),
+    inset 0 -1px 0 rgba(255,255,255,0.05);
+  /* 注意：不能在这里用 translateY 动画，会覆盖上面的 translateX(-50%) 导致胶囊跑偏 */
+  animation: fadeOnly 0.6s ease-out both;
+}
+
+.bottom-nav .links {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-left: auto;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  gap: 2px;
 }
-.navlinks::-webkit-scrollbar { display: none; }
 
-.navlinks a {
-  position: relative;
-  white-space: nowrap;
+.bottom-nav .links a {
   text-decoration: none;
   color: var(--text-light);
   font-size: 14.5px;
   font-weight: 500;
-  padding: 8px 14px;
+  padding: 9px 20px;
   border-radius: 100px;
-  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-
-.navlinks a:hover {
+.bottom-nav .links a:hover {
   color: var(--primary);
   background: rgba(184,165,224,0.1);
 }
-
-.navlinks a.active {
+.bottom-nav .links a.active {
   color: #fff;
   background: linear-gradient(135deg, #9d8fc4, #7b6ba8);
-  box-shadow: 0 4px 18px rgba(157,143,196,0.38);
+  box-shadow: 0 4px 20px rgba(157,143,196,0.38);
+}
+
+/* ---------- 页内分段视图（成员/测评、相册/日志） ---------- */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: 20px;
+  padding: 4px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.seg button {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-light);
+  background: transparent;
+  padding: 9px 26px;
+  border-radius: 100px;
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.seg button:hover { color: var(--primary); }
+.seg button.on {
+  color: #fff;
+  background: linear-gradient(135deg, #9d8fc4, #7b6ba8);
+  box-shadow: 0 4px 18px rgba(157,143,196,0.35);
 }
 
 /* ---------- 通用容器 / 标题 ---------- */
 .container {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 48px 24px 90px;
+  padding: 44px 24px 130px;
 }
 
 .hero {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 36px;
 }
 
 .hero .tag {
@@ -141,7 +193,7 @@ body {
   background: rgba(107,91,142,0.08);
   padding: 6px 16px;
   border-radius: 100px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   letter-spacing: 1px;
   font-weight: 500;
 }
@@ -160,27 +212,42 @@ body {
   font-size: 14px;
 }
 
-/* ---------- 入场动画兜底 ---------- */
+/* ---------- 入场动画 ---------- */
 @keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-20px); }
+  from { opacity: 0; transform: translateY(-18px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes fadeOnly {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(30px); }
+  from { opacity: 0; transform: translateY(28px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 860px) {
-  .container { padding: 36px 20px 80px; }
+  .container { padding: 34px 20px 128px; }
 }
 
 @media (max-width: 600px) {
-  .topnav-inner { padding: 10px 14px; gap: 12px; }
-  .brand img { width: 30px; height: 30px; }
-  .brand span { font-size: 15px; }
-  .navlinks { gap: 2px; }
-  .navlinks a { font-size: 13.5px; padding: 7px 11px; }
-  .container { padding: 28px 16px 70px; }
-  .hero h1 { font-size: 28px; }
+  .top-brand { top: 10px; padding: 10px 16px 0; }
+  .top-brand .brand { padding: 8px 18px; gap: 8px; }
+  .top-brand .brand img { width: 30px; height: 30px; }
+  .top-brand .brand span { font-size: 15px; }
+
+  .bottom-nav {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px;
+    max-width: 94vw;
+  }
+  .bottom-nav .links { gap: 0; }
+  .bottom-nav .links a { font-size: 13px; padding: 8px 13px; }
+
+  .seg button { font-size: 13px; padding: 8px 20px; }
+
+  .container { padding: 26px 16px 120px; }
+  .hero h1 { font-size: 27px; }
+  .hero { margin-bottom: 26px; }
 }
