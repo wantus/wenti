@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=1">
 <style>
 :root {
   --bg: #12121e;
@@ -37,132 +38,15 @@ body {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
 }
-/* 顶部居中品牌徽章（悬浮玻璃胶囊） */
-.top-brand {
-  display: flex;
-  justify-content: center;
-  padding: 16px 24px 0;
-  position: sticky;
-  top: 16px;
-  z-index: 100;
-}
-.top-brand .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 22px;
-  border-radius: 100px;
-  background: linear-gradient(135deg,
-    rgba(255,255,255,0.08) 0%,
-    rgba(184,165,224,0.06) 50%,
-    rgba(255,255,255,0.04) 100%);
-  backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
-  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
-  border: 1px solid rgba(255,255,255,0.18);
-  box-shadow:
-    0 8px 32px rgba(0,0,0,0.2),
-    inset 0 1px 0 rgba(255,255,255,0.15),
-    inset 0 -1px 0 rgba(255,255,255,0.05);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.top-brand .brand img {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  object-fit: cover;
-  box-shadow: 0 0 16px rgba(184,165,224,0.2);
-}
-.top-brand .brand span {
-  font-size: 17px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #d4c5f0, #9d8fc4);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  letter-spacing: 1px;
-}
 
 
 
 
 
 .container { max-width: 720px; margin: 0 auto; padding: 56px 24px 120px; }
-/* 右侧竖排星轨坞导航 */
-.side-dock {
-  position: fixed;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 8px;
-  border-radius: 26px;
-  background: linear-gradient(135deg,
-    rgba(255,255,255,0.08) 0%,
-    rgba(184,165,224,0.06) 50%,
-    rgba(255,255,255,0.04) 100%);
-  backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
-  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
-  border: 1px solid rgba(255,255,255,0.18);
-  box-shadow:
-    0 8px 32px rgba(0,0,0,0.2),
-    inset 0 1px 0 rgba(255,255,255,0.15),
-    inset 0 -1px 0 rgba(255,255,255,0.05);
-}
-.side-dock a {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  text-decoration: none;
-  color: var(--text-light);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.side-dock a .ic { font-size: 15px; font-weight: 600; }
-.side-dock a .tip {
-  position: absolute;
-  right: calc(100% + 12px);
-  top: 50%;
-  transform: translateY(-50%) translateX(6px);
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 12px;
-  border-radius: 100px;
-  background: rgba(30,30,50,0.92);
-  border: 1px solid rgba(184,165,224,0.25);
-  color: #e8dff5;
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.25s ease;
-}
-.side-dock a:hover .tip,
-.side-dock a.active .tip {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-}
-.side-dock a:hover {
-  color: var(--primary);
-  background: rgba(184,165,224,0.1);
-}
-.side-dock a.active {
-  color: #fff;
-  background: linear-gradient(135deg, #9d8fc4, #7b6ba8);
-  box-shadow: 0 4px 20px rgba(157,143,196,0.4);
-}
 @media (max-width: 600px) {
-  .side-dock { right: 8px; gap: 6px; padding: 10px 6px; border-radius: 22px; }
-  .side-dock a { width: 34px; height: 34px; }
-  .side-dock a .ic { font-size: 13px; }
-  .side-dock a .tip { display: none; }
-  .container { padding-right: 64px; }
+  
 }
-.top-brand, .side-dock { animation: fadeInDown 0.6s ease-out both; }
 
 .hero { text-align: center; margin-bottom: 32px; }
 .hero .tag {
@@ -274,26 +158,26 @@ body {
   .panel { padding: 24px; }
   .result-type .nick { font-size: 30px; letter-spacing: 4px; }
 }
-
-.top-brand .brand { text-decoration: none; cursor: pointer; }
 </style>
 </head>
 <body>
-<header class="top-brand">
-  <a class="brand" href="index.html">
-    <img src="assets/badge.png" alt="部徽">
-    <span>文体部</span>
-  </a>
+<header class="topnav">
+  <div class="topnav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/badge.png" alt="部徽">
+      <span>文体部</span>
+    </a>
+    <nav class="navlinks">
+      <a href="index.html">首页</a>
+      <a href="member.html">成员</a>
+      <a href="gallery.html">相册</a>
+      <a href="log.html">日志</a>
+      <a href="quiz.html" class="active">测评</a>
+      <a href="space.html">空间</a>
+      <a href="message.html">留言板</a>
+    </nav>
+  </div>
 </header>
-<nav class="side-dock">
-  <a href="index.html"><span class="ic">首</span><span class="tip">首页</span></a>
-  <a href="member.html"><span class="ic">员</span><span class="tip">成员</span></a>
-  <a href="gallery.html"><span class="ic">影</span><span class="tip">相册</span></a>
-  <a href="log.html"><span class="ic">志</span><span class="tip">日志</span></a>
-  <a href="quiz.html" class="active"><span class="ic">测</span><span class="tip">测评</span></a>
-  <a href="space.html"><span class="ic">间</span><span class="tip">空间</span></a>
-  <a href="message.html"><span class="ic">留</span><span class="tip">留言板</span></a>
-</nav>
 
 <div class="container">
   <div class="hero">
