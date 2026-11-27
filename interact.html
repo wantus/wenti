@@ -206,11 +206,10 @@
 <div class="container">
   <div class="hero">
     <div class="tag">互动空间</div>
-    <h1>测一测 · 星图 · 留言</h1>
+    <h1>测一测 · 星图留言</h1>
     <div class="seg" id="seg">
       <button class="on" data-view="quiz">测一测</button>
       <button data-view="space">星图</button>
-      <button data-view="message">留言板</button>
     </div>
   </div>
 
@@ -219,7 +218,7 @@
     <div id="app" class="panel"></div>
   </div>
 
-  <!-- 星图视图 -->
+  <!-- 星图视图（含小人气泡 + 下方留言评论区） -->
   <div id="view-space" hidden>
     <div class="avatar-box">
       <div class="preview"><canvas id="avatarPreview" width="96" height="104"></canvas></div>
@@ -246,14 +245,12 @@
         <a href="interact.html#quiz">去测评</a>
       </div>
     </div>
-  </div>
 
-  <!-- 留言视图 -->
-  <div id="view-message" hidden>
+    <!-- 留言评论区 -->
     <section class="message-section">
       <div class="message-form">
         <input type="text" id="msgNickname" placeholder="你的昵称" maxlength="20" required>
-        <textarea id="msgContent" placeholder="想说点什么..." rows="3" maxlength="500" required></textarea>
+        <textarea id="msgContent" placeholder="想说点什么，会挂到你的小人头顶…" rows="3" maxlength="500" required></textarea>
         <button id="msgSubmit" onclick="submitMessage()">提交留言</button>
       </div>
       <h2 class="section-title">大家的留言</h2>
@@ -273,7 +270,7 @@
 <script src="particles.js"></script>
 <script>
 /* ================= 视图切换 ================= */
-const VIEWS = { quiz: 'view-quiz', space: 'view-space', message: 'view-message' };
+const VIEWS = { quiz: 'view-quiz', space: 'view-space' };
 
 function switchView(view) {
   if (!VIEWS[view]) view = 'quiz';
@@ -288,6 +285,7 @@ function switchView(view) {
 async function refreshSpace() {
   resizeSpace();
   people = await loadPeople();
+  attachBubbles();
   document.getElementById('emptyBox').style.display = people.length === 0 ? 'flex' : 'none';
   placePeople();
 }
@@ -297,11 +295,15 @@ document.getElementById('seg').addEventListener('click', (e) => {
   if (btn) switchView(btn.dataset.view);
 });
 
-const initHash = (location.hash || '#quiz').replace('#', '');
-switchView(VIEWS[initHash] ? initHash : 'quiz');
+function resolveHash() {
+  let v = (location.hash || '#quiz').replace('#', '');
+  if (v === 'message') v = 'space';   // 旧留言板链接并入星图
+  return VIEWS[v] ? v : 'quiz';
+}
+switchView(resolveHash());
 
 window.addEventListener('hashchange', () => {
-  const v = (location.hash || '').replace('#', '');
+  const v = resolveHash();
   if (VIEWS[v]) switchView(v);
 });
 
@@ -562,6 +564,48 @@ function personMap(p, frame) {
   return female ? MAP_F : MAP_M;
 }
 
+function truncate(s, n) { s = s || ''; return s.length > n ? s.slice(0, n) + '…' : s; }
+
+function bubbleRoundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawBubble(p, dy) {
+  const text = truncate(p.bubble, 14);
+  ctx.font = '11px -apple-system, "PingFang SC", sans-serif';
+  const tw = ctx.measureText(text).width;
+  const padX = 10, bw = tw + padX * 2, bh = 24;
+  let bx = p.x - bw / 2;
+  bx = Math.max(8, Math.min(bx, W - bw - 8));
+  const by = dy - 46;
+  // 气泡小三角
+  ctx.beginPath();
+  ctx.moveTo(p.x - 5, by + bh);
+  ctx.lineTo(p.x + 5, by + bh);
+  ctx.lineTo(p.x, by + bh + 6);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(20,20,34,0.85)';
+  ctx.fill();
+  // 气泡主体
+  bubbleRoundRect(bx, by, bw, bh, 8);
+  ctx.fillStyle = 'rgba(20,20,34,0.85)';
+  ctx.strokeStyle = 'rgba(184,165,224,0.35)';
+  ctx.lineWidth = 1;
+  ctx.fill(); ctx.stroke();
+  // 气泡文字
+  ctx.fillStyle = '#e8e8f0';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1);
+  ctx.textBaseline = 'alphabetic';
+}
+
 function drawPerson(p, t) {
   const frame = Math.floor(t / 350) % 2;
   const map = personMap(p, frame);
@@ -578,14 +622,16 @@ function drawPerson(p, t) {
       ctx.fillRect(dx + c * PX, dy + r * PX, PX, PX);
     }
   }
+  if (p.bubble) drawBubble(p, dy);
   ctx.textAlign = 'center';
   ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
   ctx.fillStyle = '#e8e8f0';
-  ctx.fillText(p.nick, p.x, dy - 10);
+  const nickY = p.bubble ? dy - 8 : dy - 10;
+  ctx.fillText(p.nick, p.x, nickY);
   if (p.me) {
     ctx.fillStyle = '#b8a5e0';
     ctx.font = 'bold 11px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText('我', p.x, dy - 26);
+    ctx.fillText('我', p.x, p.bubble ? dy - 22 : dy - 26);
   }
   p._box = { x: p.x, y: dy, w, h };
 }
@@ -694,43 +740,72 @@ renderPreview();
 (async function initSpace() {
   resizeSpace();
   people = await loadPeople();
+  attachBubbles();
   document.getElementById('emptyBox').style.display = people.length === 0 ? 'flex' : 'none';
   placePeople();
   window.addEventListener('resize', () => { resizeSpace(); placePeople(); });
   requestAnimationFrame(tick);
 })();
 
-/* ================= 留言板 ================= */
+/* ================= 留言板（并入星图） ================= */
 const MESSAGE_WEBHOOK = 'https://eomertv3pec1bou.m.pipedream.net';
+let visibleMessages = [];
+let messageMap = {};   // 昵称 -> 最新一条留言内容
+
+function normalizeName(n) { return (n || '').trim(); }
+
+async function fetchMessages() {
+  let records = [];
+  try { records = await fetchRecords(DINGTALK_CONFIG.bases.message); } catch (e) {}
+  visibleMessages = (records || []).filter(r => r['是否公开'] === true);
+  rebuildMessageMap();
+}
+
+function rebuildMessageMap() {
+  messageMap = {};
+  visibleMessages.forEach(r => {
+    const n = normalizeName(r['昵称']);
+    if (n) messageMap[n] = r['内容'] || '';   // 同名取最后一条
+  });
+}
+
+function attachBubbles() {
+  people.forEach(p => {
+    p.bubble = messageMap[normalizeName(p.nick)] || '';
+  });
+}
+
+function renderMessages() {
+  const listEl = document.getElementById('messageList');
+  if (visibleMessages.length === 0) {
+    listEl.innerHTML = '<div class="loading">暂无留言，来抢沙发吧</div>';
+    return;
+  }
+  listEl.innerHTML = visibleMessages.map(r => {
+    const nickname = r['昵称'] || '匿名同学';
+    const content = r['内容'] || '';
+    const reply = r['部长回复'] || r['回复'] || '';
+    const firstChar = nickname.charAt(0);
+    return `<div class="message-item">
+      <div class="message-header">
+        <div class="message-avatar">${firstChar}</div>
+        <div class="message-nickname">${nickname}</div>
+      </div>
+      <div class="message-content">${content}</div>
+      ${reply ? `<div class="message-reply"><div class="message-reply-label">部长回复</div><div class="message-reply-text">${reply}</div></div>` : ''}
+    </div>`;
+  }).join('');
+}
 
 async function loadMessages() {
-  try {
-    const records = await fetchRecords(DINGTALK_CONFIG.bases.message);
-    const visible = records.filter(r => r['是否公开'] === true);
-    const listEl = document.getElementById('messageList');
-    if (visible.length === 0) { listEl.innerHTML = '<div class="loading">暂无留言，来抢沙发吧</div>'; return; }
-    listEl.innerHTML = visible.map(r => {
-      const nickname = r['昵称'] || '匿名同学';
-      const content = r['内容'] || '';
-      const reply = r['部长回复'] || r['回复'] || '';
-      const firstChar = nickname.charAt(0);
-      return `<div class="message-item">
-        <div class="message-header">
-          <div class="message-avatar">${firstChar}</div>
-          <div class="message-nickname">${nickname}</div>
-        </div>
-        <div class="message-content">${content}</div>
-        ${reply ? `<div class="message-reply"><div class="message-reply-label">部长回复</div><div class="message-reply-text">${reply}</div></div>` : ''}
-      </div>`;
-    }).join('');
-  } catch (e) {
-    document.getElementById('messageList').innerHTML = '<div class="loading">留言加载失败</div>';
-  }
+  await fetchMessages();
+  renderMessages();
+  attachBubbles();
 }
 loadMessages();
 
 async function submitMessage() {
-  const nickname = document.getElementById('msgNickname').value.trim();
+  const nickname = normalizeName(document.getElementById('msgNickname').value);
   const content = document.getElementById('msgContent').value.trim();
   const btn = document.getElementById('msgSubmit');
   if (!nickname || !content) { alert('请填写昵称和留言内容'); return; }
@@ -738,14 +813,24 @@ async function submitMessage() {
   try {
     const resp = await fetch(MESSAGE_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nickname, message: content }) });
     if (resp.ok) {
-      document.getElementById('msgNickname').value = '';
+      // 乐观更新：先插入本地列表并挂到自己小人头顶
+      const record = { '昵称': nickname, '内容': content };
+      visibleMessages.unshift(record);
+      rebuildMessageMap();
+      renderMessages();
+      attachBubbles();
       document.getElementById('msgContent').value = '';
       alert('留言提交成功！审核通过后会显示在页面上');
-      loadMessages();
     } else { alert('提交失败，请稍后再试'); }
   } catch (e) { alert('网络错误，请稍后再试'); }
   finally { btn.disabled = false; btn.textContent = '提交留言'; }
 }
+
+/* 昵称预填：若已测评，默认用测评昵称 */
+(function prefillMsgNick() {
+  const my = JSON.parse(localStorage.getItem('myQuiz') || 'null');
+  if (my && my.nickname) document.getElementById('msgNickname').value = my.nickname;
+})();
 
 /* 点击彩蛋：星星 */
 document.addEventListener('click', (e) => {
