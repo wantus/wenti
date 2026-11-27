@@ -119,13 +119,13 @@ body {
   background: var(--bg-card);
   border: 1px solid rgba(184,165,224,0.1);
   border-radius: 16px;
-  padding: 32px;
+  padding: 20px;
   text-align: left;
   transition: all 0.3s ease;
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  min-height: 120px;
+  min-height: 84px;
 }
 .feature-content {
   position: relative;
@@ -136,7 +136,7 @@ body {
 }
 .feature-label {
   font-family: 'Noto Serif SC', serif;
-  font-size: 48px;
+  font-size: 36px;
   font-weight: 900;
   background: linear-gradient(135deg, #e8dff5, #9d8fc4);
   -webkit-background-clip: text;
@@ -233,36 +233,47 @@ body {
 /* 测评活动封面卡 */
 .quiz-cover {
   position: relative; overflow: hidden; cursor: pointer;
-  margin: 20px 0; padding: 28px 26px; border-radius: 20px;
-  background: linear-gradient(135deg, rgba(157,143,196,0.22), rgba(107,91,142,0.12));
-  border: 1px solid rgba(184,165,224,0.25);
+  margin: 0 0 24px; padding: 26px 26px; border-radius: 20px;
+  background: linear-gradient(135deg, rgba(157,143,196,0.34), rgba(107,91,142,0.18) 60%, rgba(184,165,224,0.16));
+  border: 1px solid rgba(184,165,224,0.38);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(123,107,168,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.quiz-cover::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #9d8fc4, #d4c5f0, #9d8fc4);
 }
 .quiz-cover:hover {
   transform: translateY(-4px);
-  border-color: rgba(184,165,224,0.45);
-  box-shadow: 0 12px 32px rgba(157,143,196,0.25);
+  border-color: rgba(184,165,224,0.6);
+  box-shadow: 0 16px 40px rgba(123,107,168,0.4), inset 0 1px 0 rgba(255,255,255,0.16);
 }
 .quiz-cover-glow {
-  position: absolute; top: -60px; right: -40px; width: 160px; height: 160px;
-  background: radial-gradient(circle, rgba(184,165,224,0.35), transparent 70%);
-  pointer-events: none;
+  position: absolute; top: -60px; right: -40px; width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(184,165,224,0.45), transparent 70%);
+  pointer-events: none; animation: coverPulse 3.2s ease-in-out infinite;
+}
+@keyframes coverPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
 }
 .quiz-cover-badge {
-  display: inline-block; font-size: 12px; letter-spacing: 1px; color: #d4c5f0;
-  background: rgba(184,165,224,0.18); padding: 6px 14px; border-radius: 100px; margin-bottom: 16px;
+  display: inline-block; font-size: 12px; letter-spacing: 1px; color: #fff;
+  background: linear-gradient(135deg, #9d8fc4, #7b6ba8);
+  padding: 6px 14px; border-radius: 100px; margin-bottom: 16px;
+  box-shadow: 0 4px 14px rgba(157,143,196,0.35);
 }
 .quiz-cover h3 {
-  font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 700;
+  font-family: 'Noto Serif SC', serif; font-size: 24px; font-weight: 900;
   color: var(--text); letter-spacing: 1px; margin-bottom: 10px;
 }
 .quiz-cover p { color: var(--text-light); font-size: 14px; line-height: 1.7; margin-bottom: 20px; }
 .quiz-cover-btn {
-  display: inline-block; font-size: 14px; font-weight: 600; letter-spacing: 1px; color: #fff;
-  background: linear-gradient(135deg, #9d8fc4, #7b6ba8);
-  padding: 11px 26px; border-radius: 100px;
-  box-shadow: 0 6px 20px rgba(157,143,196,0.35);
+  display: inline-block; font-size: 15px; font-weight: 700; letter-spacing: 1px; color: #fff;
+  background: linear-gradient(135deg, #a896cf, #7b6ba8);
+  padding: 12px 32px; border-radius: 100px;
+  box-shadow: 0 8px 24px rgba(157,143,196,0.45);
 }
 .feature-icon {
   font-size: 32px;
@@ -295,30 +306,33 @@ body {
 }
 .spirit {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
   margin: 0;
-  padding: 24px;
+  padding: 18px 16px;
   background: var(--bg-card);
   border: 1px solid rgba(184,165,224,0.08);
   border-radius: 20px;
 }
 .spirit-item {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 .spirit-char {
   font-family: 'Noto Serif SC', serif;
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 900;
   background: linear-gradient(135deg, #d4c5f0, #9d8fc4);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  margin-bottom: 8px;
 }
 .spirit-name {
   color: var(--text-light);
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 2px;
 }
 .modal {
@@ -419,8 +433,8 @@ body {
   background: var(--bg-card);
   backdrop-filter: blur(10px);
   border-radius: var(--radius);
-  padding: 32px;
-  margin-bottom: 20px;
+  padding: 22px 24px;
+  margin-bottom: 16px;
   box-shadow: var(--shadow);
   border: 1px solid rgba(255,255,255,0.6);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -433,20 +447,20 @@ body {
   font-size: 13px;
   color: var(--primary-light);
   font-weight: 500;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
   letter-spacing: 0.5px;
 }
 .card h3 {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 600;
   color: var(--text);
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   letter-spacing: -0.2px;
 }
 .card .content {
   color: var(--text-light);
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.7;
   white-space: pre-line;
 }
 .loading {
@@ -465,10 +479,12 @@ body {
   }
 }
 @media (max-width: 600px) {
-  
   .hero h1 { font-size: 28px; }
   #typewriter { font-size: 30px !important; letter-spacing: 4px !important; }
-  .card { padding: 24px; }
+  .card { padding: 18px 20px; }
+  .spirit { grid-template-columns: repeat(2, 1fr); gap: 14px; padding: 18px 16px; }
+  .feature-card { min-height: 72px; padding: 16px; }
+  .feature-label { font-size: 30px; }
 }
 
 /* 入场动画 */
