@@ -277,8 +277,7 @@
     <a href="index.html">首页</a>
     <a href="member.html" class="active">团队</a>
     <a href="moments.html">印记</a>
-    <a href="space.html">空间</a>
-    <a href="message.html">留言</a>
+    <a href="interact.html">互动</a>
   </div>
 </nav>
 
@@ -286,18 +285,10 @@
   <div class="hero">
     <div class="tag">团队档案</div>
     <h1>我们的团队</h1>
-    <div class="seg" id="seg">
-      <button class="on" data-view="members">成员</button>
-      <button data-view="quiz">测一测</button>
-    </div>
   </div>
 
   <div id="view-members">
     <div id="memberList" class="loading">加载中...</div>
-  </div>
-
-  <div id="view-quiz" hidden>
-    <div id="app" class="panel"></div>
   </div>
 </div>
 
@@ -310,25 +301,6 @@
 <script src="particles.js"></script>
 <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 <script>
-// ===== 分段视图切换 =====
-const SEG = document.getElementById('seg');
-const VIEW_MEMBERS = document.getElementById('view-members');
-const VIEW_QUIZ = document.getElementById('view-quiz');
-
-function switchView(view) {
-  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
-  VIEW_MEMBERS.hidden = view !== 'members';
-  VIEW_QUIZ.hidden = view !== 'quiz';
-}
-
-SEG.addEventListener('click', (e) => {
-  const btn = e.target.closest('button');
-  if (btn) switchView(btn.dataset.view);
-});
-
-// 支持从旧链接 member.html#quiz 直达测评
-if (location.hash === '#quiz') switchView('quiz');
-
 // ===== 成员档案 =====
 const SKILL_IMG = { J: 'assets/badge-J.png', C: 'assets/badge-C.png', W: 'assets/badge-W.png', I: 'assets/badge-I.png' };
 const SKILL_NAME = { J: '技控', C: '统筹', W: '外联', I: '创想' };
@@ -390,240 +362,6 @@ async function loadMembers() {
   }
 }
 loadMembers();
-
-// ===== 能工测评 =====
-const QUIZ_SKILLS = [
-  { code: 'J', name: '技控', desc: '技术控场、设备操作、后台保障' },
-  { code: 'C', name: '统筹', desc: '组织协调、流程调度、人员安排' },
-  { code: 'W', name: '外联', desc: '对外沟通、宣传对接、暖场带动' },
-  { code: 'I', name: '创想', desc: '创意策划、脑洞文案、视觉构思' }
-];
-
-const QUESTIONS = [
-  { skill: 0, q: '晚会现场需要有人操作电脑、灯光和音响，你——',
-    a: '愿意上手调试设备，盯着技术环节',
-    b: '更想在台前或人员协调上出力' },
-  { skill: 0, q: '活动前发现话筒、投影出了小问题，你会——',
-    a: '先自己研究设备怎么排查',
-    b: '找懂技术的同学来处理' },
-  { skill: 0, q: '布置场地时，你更愿意负责——',
-    a: '线路、机位、设备摆放这些技术活',
-    b: '场地布置、人员引导这些事务活' },
-  { skill: 0, q: '面对不熟悉的设备或软件，你——',
-    a: '愿意摸索着操作，边用边学',
-    b: '更希望有人教好流程再上手' },
-  { skill: 0, q: '活动进行中设备突然出状况，你——',
-    a: '能冷静守在后台处理技术问题',
-    b: '更擅长在前面稳住场面、安抚大家' },
-  { skill: 0, q: '你觉得自己在部门里最靠得住的是——',
-    a: '设备操作、后台保障这类硬技能',
-    b: '想法创意或人际沟通这类软能力' },
-  { skill: 1, q: '一场活动要排流程、分工到人，你更擅长——',
-    a: '把任务拆清楚、安排到每个人',
-    b: '出点子或对接对外的事' },
-  { skill: 1, q: '多人同时找你协调事情，你——',
-    a: '能理清先后顺序，逐项安排妥当',
-    b: '更习惯先顾好自己手上那块' },
-  { skill: 1, q: '活动当天各环节衔接，你愿意扮演——',
-    a: '在中间调度、提醒进度的人',
-    b: '专注完成自己负责的具体环节' },
-  { skill: 1, q: '团队里有人任务没跟上，你会——',
-    a: '主动协调分工、重新安排进度',
-    b: '先把自己的部分做好再说' },
-  { skill: 1, q: '制定一份活动计划，你最出彩的是——',
-    a: '时间节点、人员分工、应急预案',
-    b: '主题创意、环节亮点' },
-  { skill: 1, q: '事情一多容易乱，你更倾向于——',
-    a: '列清单、排优先级，把流程理顺',
-    b: '凭感觉先做起来，边做边调' },
-  { skill: 2, q: '活动要去别的班、年级宣传招人，你——',
-    a: '愿意出面搭话，把人说动',
-    b: '更想留在部门准备材料和摊位' },
-  { skill: 2, q: '现场有陌生同学想了解部门，你——',
-    a: '主动上前介绍、带动气氛',
-    b: '等对方来问再回答' },
-  { skill: 2, q: '需要找老师或外部人员沟通协调，你——',
-    a: '不怕开口，愿意去对接',
-    b: '更想在后方整理材料、做好记录' },
-  { skill: 2, q: '活动开场需要有人暖场、调动情绪，你——',
-    a: '愿意站出来带节奏',
-    b: '更适合在旁边配合、做保障' },
-  { skill: 2, q: '对外发通知、做宣传口径，你擅长——',
-    a: '把话说得有感染力、吸引人',
-    b: '把内容核对清楚、稳妥不出错' },
-  { skill: 2, q: '和其他部门合作时，你更常——',
-    a: '主动沟通、对接两边需求',
-    b: '做好自己分内的事即可' },
-  { skill: 3, q: '筹备活动，你最先冒出来的念头是——',
-    a: '新环节、新形式、新鲜点子',
-    b: '谁来做、什么时候做、怎么不出错' },
-  { skill: 3, q: '给活动想主题，你更出彩的是——',
-    a: '主题概念、文案和视觉脑洞',
-    b: '把想法拆成可执行的步骤' },
-  { skill: 3, q: '做一张活动海报，你更投入——',
-    a: '配色、构图、主题创意',
-    b: '信息层级、排版对齐这些落地部分' },
-  { skill: 3, q: '手上有个模糊想法，你倾向于——',
-    a: '先把脑洞铺开，越新越好',
-    b: '先看现有条件能不能实现' },
-  { skill: 3, q: '给老活动换个花样，你会先想——',
-    a: '有什么新鲜点子别人没玩过',
-    b: '现有流程哪里还能优化' },
-  { skill: 3, q: '一个方案平平无奇，你更想——',
-    a: '加点创意亮点，让人眼前一亮',
-    b: '保证稳妥可行，不出岔子' },
-  { skill: 3, q: '你觉得自己最突出的能力是——',
-    a: '想法和创意，能想出新东西',
-    b: '执行和把控，能把事落地' }
-];
-
-const NICKNAMES = { J: '技术中控', C: '调度中枢', W: '外联先锋', I: '创意脑暴' };
-
-const ROLE_MAP = {
-  J: '设备操作、灯光音响、后台技术保障',
-  C: '流程编排、人员调度、现场协调',
-  W: '宣传对接、主持暖场、对外沟通',
-  I: '策划创意、主题文案、视觉设计'
-};
-const GROWTH_MAP = {
-  J: '多接触人际沟通和协调，别只守在设备旁',
-  C: '留出一点空间给创意，别把流程框得太死',
-  W: '多留意后台细节和落地执行，别只图热闹',
-  I: '把想法盯到落地，避免停在脑洞阶段'
-};
-
-const QUIZ_WEBHOOK = 'https://eomertv3pec1bou.m.pipedream.net';
-const app = document.getElementById('app');
-let step = 0;
-let lastResult = null;
-const votes = QUIZ_SKILLS.map(() => ({ strong: 0, total: 0 }));
-
-function renderQuizStart() {
-  app.innerHTML = `
-    <div class="quiz-intro">
-      <p>25 道情境小题，从技控、统筹、外联、创想四个方面，看看你在部门里最适合担哪块事。结果仅作参考，开心就好。</p>
-      <div class="intro-meta">
-        <span class="chip">25 道小题</span>
-        <span class="chip">约 4 分钟</span>
-        <span class="chip">纯前端作答</span>
-      </div>
-      <button class="btn-primary" onclick="startQuiz()">开始测评</button>
-    </div>`;
-}
-
-function startQuiz() {
-  step = 0;
-  votes.forEach(v => { v.strong = 0; v.total = 0; });
-  renderQuestion();
-}
-
-function renderQuestion() {
-  const item = QUESTIONS[step];
-  const pct = Math.round(step / QUESTIONS.length * 100);
-  app.innerHTML = `
-    <div class="progress-wrap">
-      <div class="progress-top">
-        <span>第 ${step + 1} / ${QUESTIONS.length} 题</span>
-        <span>${pct}%</span>
-      </div>
-      <div class="progress-bar"><i style="width:${pct}%"></i></div>
-    </div>
-    <div class="question">${item.q}</div>
-    <div class="options">
-      <button class="option" onclick="choose('a')">
-        <span class="mark">A</span><span>${item.a}</span>
-      </button>
-      <button class="option" onclick="choose('b')">
-        <span class="mark">B</span><span>${item.b}</span>
-      </button>
-    </div>`;
-}
-
-function choose(side) {
-  const item = QUESTIONS[step];
-  votes[item.skill].total++;
-  if (side === 'a') votes[item.skill].strong++;
-  step++;
-  if (step < QUESTIONS.length) renderQuestion();
-  else renderResult();
-}
-
-function computeResult() {
-  const detail = QUIZ_SKILLS.map((sk, i) => {
-    const v = votes[i];
-    const ratio = v.total === 0 ? 0 : Math.round(v.strong / v.total * 100);
-    return { sk, strong: v.strong, total: v.total, ratio };
-  });
-  const ranked = [...detail].sort((x, y) => y.ratio - x.ratio);
-  return { detail, ranked, top: ranked[0] };
-}
-
-function renderResult() {
-  const r = computeResult();
-  lastResult = r;
-  const { detail, ranked, top } = r;
-  const nick = NICKNAMES[top.sk.code];
-  const topCodes = ranked.slice(0, 2).map(x => x.sk.name).join(' · ');
-  const strongs = ranked.slice(0, 2).map(x => ROLE_MAP[x.sk.code]);
-  const weakens = ranked.slice(-2).map(x => GROWTH_MAP[x.sk.code]);
-
-  app.innerHTML = `
-    <div class="result-type">
-      <img class="result-medal" src="assets/badge-${top.sk.code}.png" alt="${top.sk.name}">
-      <div class="nick">${nick}</div>
-      <div class="sub">你的强项：${topCodes}</div>
-    </div>
-    <div class="dim-list">
-      ${detail.map(d => `
-        <div class="dim-row ${d.sk.code === top.sk.code ? 'top' : ''}">
-          <div class="dim-head">
-            <span class="dim-name">${d.sk.name}</span>
-            <span class="dim-side">${d.ratio}%</span>
-          </div>
-          <div class="dim-bar"><i style="width:${d.ratio}%"></i></div>
-        </div>`).join('')}
-    </div>
-    <div class="result-block">
-      <h4>适合你的部门分工</h4>
-      <ul>${strongs.map(x => `<li>${x}</li>`).join('')}</ul>
-    </div>
-    <div class="result-block">
-      <h4>可以再补一补的方向</h4>
-      <ul>${weakens.map(x => `<li>${x}</li>`).join('')}</ul>
-    </div>
-    <div class="result-block" style="text-align:center;">
-      <input id="quizNick" class="nick-input" placeholder="起个昵称，出现在空间里（可不填）" maxlength="12">
-    </div>
-    <div class="result-actions">
-      <button class="btn-ghost" onclick="startQuiz()">重新测一次</button>
-      <button class="btn-primary" onclick="submitAndGo()">提交并进入空间</button>
-    </div>`;
-}
-
-async function submitAndGo() {
-  if (!lastResult) return;
-  const nickname = (document.getElementById('quizNick').value || '').trim() || '路人甲';
-  const scores = {};
-  lastResult.detail.forEach(d => { scores[d.sk.name] = d.ratio; });
-  const payload = {
-    type: 'quiz',
-    nickname,
-    top: lastResult.top.sk.code,
-    topName: lastResult.top.sk.name,
-    scores
-  };
-  localStorage.setItem('myQuiz', JSON.stringify({ ...payload, time: Date.now() }));
-  try {
-    await fetch(QUIZ_WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-  } catch (e) {}
-  location.href = 'space.html';
-}
-
-renderQuizStart();
 
 // ===== 点击彩蛋：星星 =====
 document.addEventListener('click', (e) => {

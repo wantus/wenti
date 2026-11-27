@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="assets/badge.png">
+<title>互动 · 南开滨海文体部</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=3">
+<style>
+/* ===== 测评面板 ===== */
+.panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.quiz-intro { text-align: center; }
+.quiz-intro p { color: var(--text-light); font-size: 15px; max-width: 480px; margin: 0 auto; line-height: 1.8; }
+.intro-meta { display: flex; gap: 12px; justify-content: center; margin: 22px 0 26px; flex-wrap: wrap; }
+.intro-meta .chip { font-size: 13px; color: var(--primary-light); background: rgba(107,91,142,0.12); padding: 8px 16px; border-radius: 100px; }
+.btn-primary {
+  display: inline-block; border: none; cursor: pointer; font-family: inherit;
+  background: linear-gradient(135deg, #9d8fc4, #7b6ba8); color: #fff;
+  font-size: 16px; font-weight: 600; letter-spacing: 2px;
+  padding: 14px 44px; border-radius: 100px; box-shadow: 0 6px 24px rgba(157,143,196,0.35);
+  transition: all 0.3s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(157,143,196,0.45); }
+.btn-ghost {
+  display: inline-block; border: 1px solid rgba(184,165,224,0.3); cursor: pointer; font-family: inherit;
+  background: transparent; color: var(--primary); font-size: 14px; font-weight: 500;
+  padding: 12px 30px; border-radius: 100px; transition: all 0.3s;
+}
+.btn-ghost:hover { background: rgba(184,165,224,0.1); }
+.progress-wrap { margin-bottom: 22px; }
+.progress-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-light); margin-bottom: 10px; }
+.progress-bar { height: 6px; background: rgba(107,91,142,0.15); border-radius: 100px; overflow: hidden; }
+.progress-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #6b5b8e, #b8a5e0); border-radius: 100px; transition: width 0.35s ease; }
+.question { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 22px; line-height: 1.7; }
+.options { display: flex; flex-direction: column; gap: 14px; }
+.option {
+  text-align: left; cursor: pointer; font-family: inherit;
+  background: rgba(107,91,142,0.08); border: 1px solid rgba(184,165,224,0.15);
+  border-radius: 16px; padding: 18px 22px; color: var(--text); font-size: 15px; line-height: 1.7;
+  transition: all 0.25s; display: flex; gap: 14px; align-items: flex-start;
+}
+.option:hover { background: rgba(184,165,224,0.12); border-color: rgba(184,165,224,0.35); transform: translateY(-2px); }
+.option .mark {
+  flex: 0 0 28px; height: 28px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #9d8fc4, #7b6ba8); color: #fff; font-weight: 700; font-size: 14px;
+}
+.result-type { text-align: center; margin-bottom: 26px; }
+.result-type .nick {
+  font-family: 'Noto Serif SC', serif; font-size: 36px; font-weight: 900; letter-spacing: 6px;
+  background: linear-gradient(135deg, #e8dff5, #9d8fc4);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.result-type .sub { font-size: 15px; color: var(--primary-light); margin-top: 10px; letter-spacing: 1px; }
+.result-medal { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px; box-shadow: 0 0 20px rgba(184,165,224,0.4); }
+.dim-list { display: flex; flex-direction: column; gap: 18px; margin: 26px 0; }
+.dim-row .dim-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; }
+.dim-row .dim-name { color: var(--text-light); }
+.dim-row .dim-side { color: var(--primary); font-weight: 600; }
+.dim-row.top .dim-name, .dim-row.top .dim-side { color: #d4c5f0; }
+.dim-bar { height: 8px; background: rgba(107,91,142,0.15); border-radius: 100px; overflow: hidden; }
+.dim-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6b5b8e, #b8a5e0); border-radius: 100px; }
+.result-block { margin-top: 22px; }
+.result-block h4 { color: var(--primary); font-size: 15px; margin-bottom: 10px; letter-spacing: 1px; }
+.result-block p, .result-block li { color: var(--text-light); font-size: 14px; line-height: 1.8; }
+.result-block ul { padding-left: 18px; }
+.result-actions { display: flex; gap: 14px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+.nick-input {
+  width: 100%; background: rgba(107,91,142,0.1); border: 1px solid rgba(184,165,224,0.2);
+  border-radius: 12px; padding: 12px 16px; color: var(--text); font-size: 15px; font-family: inherit;
+  margin: 4px 0; outline: none;
+}
+.nick-input::placeholder { color: var(--text-light); }
+
+/* ===== 星图场景 ===== */
+.scene-wrap {
+  position: relative; background: rgba(30,30,50,0.5);
+  border: 1px solid rgba(184,165,224,0.12); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow);
+}
+#spaceCanvas { display: block; width: 100%; height: 420px; cursor: pointer; }
+.scene-hint { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 12px; color: var(--text-light); opacity: 0.7; pointer-events: none; }
+.empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 24px; }
+.empty .big { font-family: 'Noto Serif SC', serif; font-size: 22px; color: var(--primary); letter-spacing: 2px; }
+.empty p { color: var(--text-light); font-size: 14px; }
+.empty a { color: var(--primary); text-decoration: none; border: 1px solid rgba(184,165,224,0.3); padding: 10px 26px; border-radius: 100px; }
+
+/* 装扮选择器 */
+.avatar-box {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 20px;
+  background: var(--bg-card); border: 1px solid rgba(184,165,224,0.12);
+  border-radius: var(--radius); padding: 22px 24px; margin-bottom: 20px;
+}
+.avatar-box .preview { flex: 0 0 auto; }
+#avatarPreview { width: 96px; height: 104px; display: block; }
+.avatar-ctrls { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 16px; }
+.avatar-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.avatar-label { font-size: 13px; color: var(--text-light); width: 44px; flex-shrink: 0; }
+.seg.mini { margin-top: 0; padding: 3px; }
+.seg.mini button { font-size: 13px; padding: 7px 16px; }
+.outfit-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+.outfit-chip {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  border: 1px solid rgba(184,165,224,0.18); background: rgba(255,255,255,0.04);
+  border-radius: 100px; padding: 7px 14px; color: var(--text-light);
+  font-size: 13px; font-family: inherit; transition: all 0.25s;
+}
+.outfit-chip .swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); }
+.outfit-chip.on { border-color: var(--primary); color: #fff; background: rgba(184,165,224,0.16); }
+
+/* 详情浮层 */
+.detail-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  z-index: 1000; display: none; justify-content: center; align-items: center; padding: 20px;
+}
+.detail-overlay.show { display: flex; }
+.detail-card {
+  background: rgba(30,30,50,0.96); border: 1px solid rgba(184,165,224,0.2);
+  border-radius: 20px; padding: 32px; max-width: 380px; width: 100%; position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.detail-close { position: absolute; top: 14px; right: 20px; font-size: 24px; color: var(--text-light); cursor: pointer; }
+.detail-close:hover { color: var(--primary); }
+.detail-name { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px; letter-spacing: 1px; }
+.detail-type { font-size: 14px; color: var(--primary); margin-bottom: 20px; }
+.detail-medal { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; margin: 0 auto 14px; display: block; box-shadow: 0 0 16px rgba(184,165,224,0.4); }
+.skill-row { margin-bottom: 14px; }
+.skill-row .skill-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.skill-row .skill-name { color: var(--text-light); }
+.skill-row .skill-val { color: var(--primary); font-weight: 600; }
+.skill-bar { height: 6px; background: rgba(107,91,142,0.15); border-radius: 100px; overflow: hidden; }
+.skill-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6b5b8e, #b8a5e0); border-radius: 100px; }
+.detail-role { margin-top: 20px; color: var(--text-light); font-size: 14px; line-height: 1.8; }
+.detail-role b { color: var(--primary); }
+
+/* ===== 留言板 ===== */
+.message-section { margin-top: 8px; }
+.section-title { font-family: 'Noto Serif SC', serif; font-size: 22px; color: var(--primary); margin: 32px 0 18px; text-align: center; }
+.message-form { display: flex; flex-direction: column; gap: 12px; background: var(--bg-card); border-radius: var(--radius); padding: 28px; border: 1px solid rgba(255,255,255,0.08); }
+.message-form input, .message-form textarea {
+  background: rgba(0,0,0,0.2); border: 1px solid rgba(184,165,224,0.2); border-radius: 12px;
+  padding: 14px 16px; color: var(--text); font-size: 15px; font-family: inherit; outline: none; resize: vertical;
+}
+.message-form input:focus, .message-form textarea:focus { border-color: var(--primary); }
+.message-form input::placeholder, .message-form textarea::placeholder { color: var(--text-light); }
+.message-form button {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light)); border: none; border-radius: 12px;
+  padding: 14px; color: #12121e; font-size: 15px; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+}
+.message-form button:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(184,165,224,0.3); }
+.message-form button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.message-list { margin-top: 24px; display: flex; flex-direction: column; gap: 16px; }
+.message-item { background: var(--bg-card); border-radius: 16px; padding: 20px 24px; border: 1px solid rgba(184,165,224,0.15); }
+.message-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.message-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center; color: #12121e; font-weight: 700; font-size: 16px;
+}
+.message-nickname { font-weight: 600; color: var(--text); font-size: 15px; }
+.message-content { color: var(--text-light); font-size: 15px; line-height: 1.7; white-space: pre-line; }
+.message-reply { margin-top: 14px; padding: 14px 16px; background: rgba(184,165,224,0.08); border-left: 3px solid var(--primary); border-radius: 0 10px 10px 0; }
+.message-reply-label { font-size: 13px; color: var(--primary); font-weight: 600; margin-bottom: 6px; }
+.message-reply-text { color: var(--text-light); font-size: 14px; line-height: 1.7; white-space: pre-line; }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+  #spaceCanvas { height: 360px; }
+  .panel { padding: 22px; }
+  .question { font-size: 17px; }
+  .option { padding: 16px 18px; font-size: 14.5px; }
+  .result-type .nick { font-size: 30px; letter-spacing: 4px; }
+  .avatar-box { padding: 18px 16px; gap: 14px; }
+  .message-item { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<header class="top-brand">
+  <a class="brand" href="index.html">
+    <img src="assets/badge.png" alt="部徽">
+    <span>文体部</span>
+  </a>
+</header>
+
+<nav class="bottom-nav">
+  <div class="links">
+    <a href="index.html">首页</a>
+    <a href="member.html">团队</a>
+    <a href="moments.html">印记</a>
+    <a href="interact.html" class="active">互动</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="hero">
+    <div class="tag">互动空间</div>
+    <h1>测一测 · 星图 · 留言</h1>
+    <div class="seg" id="seg">
+      <button class="on" data-view="quiz">测一测</button>
+      <button data-view="space">星图</button>
+      <button data-view="message">留言板</button>
+    </div>
+  </div>
+
+  <!-- 测评视图 -->
+  <div id="view-quiz">
+    <div id="app" class="panel"></div>
+  </div>
+
+  <!-- 星图视图 -->
+  <div id="view-space" hidden>
+    <div class="avatar-box">
+      <div class="preview"><canvas id="avatarPreview" width="96" height="104"></canvas></div>
+      <div class="avatar-ctrls">
+        <div class="avatar-row">
+          <span class="avatar-label">性别</span>
+          <div class="seg mini" id="genderSeg">
+            <button data-g="male">男生</button>
+            <button data-g="female">女生</button>
+          </div>
+        </div>
+        <div class="avatar-row">
+          <span class="avatar-label">套装</span>
+          <div class="outfit-grid" id="outfitGrid"></div>
+        </div>
+      </div>
+    </div>
+    <div class="scene-wrap">
+      <canvas id="spaceCanvas"></canvas>
+      <div class="scene-hint">点击像素小人查看详情</div>
+      <div id="emptyBox" class="empty" style="display:none;">
+        <div class="big">星空间还空着</div>
+        <p>还没有人留下足迹，先来测一个吧</p>
+        <a href="interact.html#quiz">去测评</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 留言视图 -->
+  <div id="view-message" hidden>
+    <section class="message-section">
+      <div class="message-form">
+        <input type="text" id="msgNickname" placeholder="你的昵称" maxlength="20" required>
+        <textarea id="msgContent" placeholder="想说点什么..." rows="3" maxlength="500" required></textarea>
+        <button id="msgSubmit" onclick="submitMessage()">提交留言</button>
+      </div>
+      <h2 class="section-title">大家的留言</h2>
+      <div id="messageList" class="message-list"></div>
+    </section>
+  </div>
+</div>
+
+<div class="detail-overlay" id="detailOverlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-card">
+    <span class="detail-close" onclick="closeDetail()">×</span>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<script src="config.js?v=2"></script>
+<script src="particles.js"></script>
+<script>
+/* ================= 视图切换 ================= */
+const VIEWS = { quiz: 'view-quiz', space: 'view-space', message: 'view-message' };
+
+function switchView(view) {
+  if (!VIEWS[view]) view = 'quiz';
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  Object.keys(VIEWS).forEach(k => {
+    document.getElementById(VIEWS[k]).hidden = k !== view;
+  });
+  location.hash = view;
+  if (view === 'space') refreshSpace();
+}
+
+async function refreshSpace() {
+  resizeSpace();
+  people = await loadPeople();
+  document.getElementById('emptyBox').style.display = people.length === 0 ? 'flex' : 'none';
+  placePeople();
+}
+
+document.getElementById('seg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (btn) switchView(btn.dataset.view);
+});
+
+const initHash = (location.hash || '#quiz').replace('#', '');
+switchView(VIEWS[initHash] ? initHash : 'quiz');
+
+window.addEventListener('hashchange', () => {
+  const v = (location.hash || '').replace('#', '');
+  if (VIEWS[v]) switchView(v);
+});
+
+/* ================= 测评 ================= */
+const QUIZ_SKILLS = [
+  { code: 'J', name: '技控', desc: '技术控场、设备操作、后台保障' },
+  { code: 'C', name: '统筹', desc: '组织协调、流程调度、人员安排' },
+  { code: 'W', name: '外联', desc: '对外沟通、宣传对接、暖场带动' },
+  { code: 'I', name: '创想', desc: '创意策划、脑洞文案、视觉构思' }
+];
+
+const QUESTIONS = [
+  { skill: 0, q: '晚会现场需要有人操作电脑、灯光和音响，你——', a: '愿意上手调试设备，盯着技术环节', b: '更想在台前或人员协调上出力' },
+  { skill: 0, q: '活动前发现话筒、投影出了小问题，你会——', a: '先自己研究设备怎么排查', b: '找懂技术的同学来处理' },
+  { skill: 0, q: '布置场地时，你更愿意负责——', a: '线路、机位、设备摆放这些技术活', b: '场地布置、人员引导这些事务活' },
+  { skill: 0, q: '面对不熟悉的设备或软件，你——', a: '愿意摸索着操作，边用边学', b: '更希望有人教好流程再上手' },
+  { skill: 0, q: '活动进行中设备突然出状况，你——', a: '能冷静守在后台处理技术问题', b: '更擅长在前面稳住场面、安抚大家' },
+  { skill: 0, q: '你觉得自己在部门里最靠得住的是——', a: '设备操作、后台保障这类硬技能', b: '想法创意或人际沟通这类软能力' },
+  { skill: 1, q: '一场活动要排流程、分工到人，你更擅长——', a: '把任务拆清楚、安排到每个人', b: '出点子或对接对外的事' },
+  { skill: 1, q: '多人同时找你协调事情，你——', a: '能理清先后顺序，逐项安排妥当', b: '更习惯先顾好自己手上那块' },
+  { skill: 1, q: '活动当天各环节衔接，你愿意扮演——', a: '在中间调度、提醒进度的人', b: '专注完成自己负责的具体环节' },
+  { skill: 1, q: '团队里有人任务没跟上，你会——', a: '主动协调分工、重新安排进度', b: '先把自己的部分做好再说' },
+  { skill: 1, q: '制定一份活动计划，你最出彩的是——', a: '时间节点、人员分工、应急预案', b: '主题创意、环节亮点' },
+  { skill: 1, q: '事情一多容易乱，你更倾向于——', a: '列清单、排优先级，把流程理顺', b: '凭感觉先做起来，边做边调' },
+  { skill: 2, q: '活动要去别的班、年级宣传招人，你——', a: '愿意出面搭话，把人说动', b: '更想留在部门准备材料和摊位' },
+  { skill: 2, q: '现场有陌生同学想了解部门，你——', a: '主动上前介绍、带动气氛', b: '等对方来问再回答' },
+  { skill: 2, q: '需要找老师或外部人员沟通协调，你——', a: '不怕开口，愿意去对接', b: '更想在后方整理材料、做好记录' },
+  { skill: 2, q: '活动开场需要有人暖场、调动情绪，你——', a: '愿意站出来带节奏', b: '更适合在旁边配合、做保障' },
+  { skill: 2, q: '对外发通知、做宣传口径，你擅长——', a: '把话说得有感染力、吸引人', b: '把内容核对清楚、稳妥不出错' },
+  { skill: 2, q: '和其他部门合作时，你更常——', a: '主动沟通、对接两边需求', b: '做好自己分内的事即可' },
+  { skill: 3, q: '筹备活动，你最先冒出来的念头是——', a: '新环节、新形式、新鲜点子', b: '谁来做、什么时候做、怎么不出错' },
+  { skill: 3, q: '给活动想主题，你更出彩的是——', a: '主题概念、文案和视觉脑洞', b: '把想法拆成可执行的步骤' },
+  { skill: 3, q: '做一张活动海报，你更投入——', a: '配色、构图、主题创意', b: '信息层级、排版对齐这些落地部分' },
+  { skill: 3, q: '手上有个模糊想法，你倾向于——', a: '先把脑洞铺开，越新越好', b: '先看现有条件能不能实现' },
+  { skill: 3, q: '给老活动换个花样，你会先想——', a: '有什么新鲜点子别人没玩过', b: '现有流程哪里还能优化' },
+  { skill: 3, q: '一个方案平平无奇，你更想——', a: '加点创意亮点，让人眼前一亮', b: '保证稳妥可行，不出岔子' },
+  { skill: 3, q: '你觉得自己最突出的能力是——', a: '想法和创意，能想出新东西', b: '执行和把控，能把事落地' }
+];
+
+const NICKNAMES = { J: '技术中控', C: '调度中枢', W: '外联先锋', I: '创意脑暴' };
+const ROLE_MAP = { J: '设备操作、灯光音响、后台技术保障', C: '流程编排、人员调度、现场协调', W: '宣传对接、主持暖场、对外沟通', I: '策划创意、主题文案、视觉设计' };
+const GROWTH_MAP = { J: '多接触人际沟通和协调，别只守在设备旁', C: '留出一点空间给创意，别把流程框得太死', W: '多留意后台细节和落地执行，别只图热闹', I: '把想法盯到落地，避免停在脑洞阶段' };
+const QUIZ_WEBHOOK = 'https://eomertv3pec1bou.m.pipedream.net';
+
+const quizApp = document.getElementById('app');
+let step = 0;
+let lastResult = null;
+const votes = QUIZ_SKILLS.map(() => ({ strong: 0, total: 0 }));
+
+function renderQuizStart() {
+  quizApp.innerHTML = `
+    <div class="quiz-intro">
+      <p>25 道情境小题，从技控、统筹、外联、创想四个方面，看看你在部门里最适合担哪块事。结果仅作参考，开心就好。</p>
+      <div class="intro-meta">
+        <span class="chip">25 道小题</span>
+        <span class="chip">约 4 分钟</span>
+        <span class="chip">纯前端作答</span>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">开始测评</button>
+    </div>`;
+}
+function startQuiz() { step = 0; votes.forEach(v => { v.strong = 0; v.total = 0; }); renderQuestion(); }
+function renderQuestion() {
+  const item = QUESTIONS[step];
+  const pct = Math.round(step / QUESTIONS.length * 100);
+  quizApp.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-top"><span>第 ${step + 1} / ${QUESTIONS.length} 题</span><span>${pct}%</span></div>
+      <div class="progress-bar"><i style="width:${pct}%"></i></div>
+    </div>
+    <div class="question">${item.q}</div>
+    <div class="options">
+      <button class="option" onclick="choose('a')"><span class="mark">A</span><span>${item.a}</span></button>
+      <button class="option" onclick="choose('b')"><span class="mark">B</span><span>${item.b}</span></button>
+    </div>`;
+}
+function choose(side) {
+  const item = QUESTIONS[step];
+  votes[item.skill].total++;
+  if (side === 'a') votes[item.skill].strong++;
+  step++;
+  if (step < QUESTIONS.length) renderQuestion(); else renderResult();
+}
+function computeResult() {
+  const detail = QUIZ_SKILLS.map((sk, i) => {
+    const v = votes[i];
+    const ratio = v.total === 0 ? 0 : Math.round(v.strong / v.total * 100);
+    return { sk, strong: v.strong, total: v.total, ratio };
+  });
+  const ranked = [...detail].sort((x, y) => y.ratio - x.ratio);
+  return { detail, ranked, top: ranked[0] };
+}
+function renderResult() {
+  const r = computeResult();
+  lastResult = r;
+  const { detail, ranked, top } = r;
+  const nick = NICKNAMES[top.sk.code];
+  const topCodes = ranked.slice(0, 2).map(x => x.sk.name).join(' · ');
+  const strongs = ranked.slice(0, 2).map(x => ROLE_MAP[x.sk.code]);
+  const weakens = ranked.slice(-2).map(x => GROWTH_MAP[x.sk.code]);
+  quizApp.innerHTML = `
+    <div class="result-type">
+      <img class="result-medal" src="assets/badge-${top.sk.code}.png" alt="${top.sk.name}">
+      <div class="nick">${nick}</div>
+      <div class="sub">你的强项：${topCodes}</div>
+    </div>
+    <div class="dim-list">
+      ${detail.map(d => `
+        <div class="dim-row ${d.sk.code === top.sk.code ? 'top' : ''}">
+          <div class="dim-head"><span class="dim-name">${d.sk.name}</span><span class="dim-side">${d.ratio}%</span></div>
+          <div class="dim-bar"><i style="width:${d.ratio}%"></i></div>
+        </div>`).join('')}
+    </div>
+    <div class="result-block"><h4>适合你的部门分工</h4><ul>${strongs.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="result-block"><h4>可以再补一补的方向</h4><ul>${weakens.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="result-block" style="text-align:center;"><input id="quizNick" class="nick-input" placeholder="起个昵称，出现在星图里（可不填）" maxlength="12"></div>
+    <div class="result-actions">
+      <button class="btn-ghost" onclick="startQuiz()">重新测一次</button>
+      <button class="btn-primary" onclick="submitAndGo()">提交并进入星图</button>
+    </div>`;
+}
+async function submitAndGo() {
+  if (!lastResult) return;
+  const nickname = (document.getElementById('quizNick').value || '').trim() || '路人甲';
+  const scores = {};
+  lastResult.detail.forEach(d => { scores[d.sk.name] = d.ratio; });
+  const avatar = loadAvatar();
+  const payload = { type: 'quiz', nickname, top: lastResult.top.sk.code, topName: lastResult.top.sk.name, scores, avatar };
+  localStorage.setItem('myQuiz', JSON.stringify({ ...payload, time: Date.now() }));
+  try {
+    await fetch(QUIZ_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  } catch (e) {}
+  switchView('space');
+}
+renderQuizStart();
+
+/* ================= 星图小人 ================= */
+const TYPES = {
+  J: { label: '技控', nick: '技术中控', body: '#7a8fb0', hat: '#54688a', prop: '#42547a', pants: '#3a3550' },
+  C: { label: '统筹', nick: '调度中枢', body: '#9d8fc4', hat: '#6b5b8e', prop: '#56466f', pants: '#3a3550' },
+  W: { label: '外联', nick: '外联先锋', body: '#c98a6b', hat: '#b86a4b', prop: '#a05a3d', pants: '#3a3550' },
+  I: { label: '创想', nick: '创意脑暴', body: '#c48fb8', hat: '#9d6b9d', prop: '#835683', pants: '#3a3550' }
+};
+const ROLE_TEXT = { J: '设备操作、灯光音响、后台技术保障', C: '流程编排、人员调度、现场协调', W: '宣传对接、主持暖场、对外沟通', I: '策划创意、主题文案、视觉设计' };
+const SKILL_NAMES = ['技控', '统筹', '外联', '创想'];
+
+/* 套装配色 */
+const OUTFITS = {
+  purple: { name: '星空紫', body: '#9d8fc4', hat: '#6b5b8e', prop: '#56466f', pants: '#3a3550' },
+  cyan:   { name: '晴青蓝', body: '#6fa8b8', hat: '#4a7a88', prop: '#3a6270', pants: '#2f3550' },
+  orange: { name: '暖阳橙', body: '#d99a6b', hat: '#b8704a', prop: '#9a5a3d', pants: '#3a3550' },
+  pink:   { name: '樱粉紫', body: '#cf8fb8', hat: '#a86898', prop: '#8f5880', pants: '#3a3550' }
+};
+
+/* 像素矩阵：H 帽子 / S 皮肤 / B 身体 / A 道具 / P 裤子 */
+const MAP_M = [
+  "....HHHH....", "...HHHHHH...", "...HSSSSH...", "...HSSSSH...", "....SSSS....",
+  "...BBBBBB...", "..ABBBBBBA..", "..ABBBBBBA..", "...BBBBBB...", "...BBBBBB...",
+  "...PP..PP...", "...PP..PP...", "..PPP..PPP.."
+];
+const MAP_F = [
+  "....HHHH....", "...HHHHHH...", "..HSSSSSSH..", "..HSSSSSSH..", "..SSSSSSSS..",
+  "..SBBBBBBS..", "..SBBBBBBS..", "..SBBBBBBS..", "...BBBBBB...", "...BBBBBB...",
+  "...PP..PP...", "...PP..PP...", "..PPP..PPP.."
+];
+const MAP_M_WALK = [
+  "....HHHH....", "...HHHHHH...", "...HSSSSH...", "...HSSSSH...", "....SSSS....",
+  "...BBBBBB...", "..ABBBBBBA..", "..ABBBBBBA..", "...BBBBBB...", "...BBBBBB...",
+  "..PP...PP...", "..PP...PP...", ".PPP...PPP.."
+];
+const MAP_F_WALK = [
+  "....HHHH....", "...HHHHHH...", "..HSSSSSSH..", "..HSSSSSSH..", "..SSSSSSSS..",
+  "..SBBBBBBS..", "..SBBBBBBS..", "..SBBBBBBS..", "...BBBBBB...", "...BBBBBB...",
+  "..PP...PP...", "..PP...PP...", ".PPP...PPP.."
+];
+
+const canvas = document.getElementById('spaceCanvas');
+const ctx = canvas.getContext('2d');
+let people = [];
+let W = 0, H = 420;
+const PX = 5;
+
+function loadAvatar() {
+  try {
+    const a = JSON.parse(localStorage.getItem('myAvatar') || 'null');
+    if (a && OUTFITS[a.outfit]) return { gender: a.gender === 'female' ? 'female' : 'male', outfit: a.outfit };
+  } catch (e) {}
+  return { gender: 'male', outfit: 'purple' };
+}
+function saveAvatar(a) { localStorage.setItem('myAvatar', JSON.stringify(a)); }
+
+function resizeSpace() {
+  const wrap = canvas.parentElement;
+  W = wrap.clientWidth;
+  H = canvas.clientHeight || 420;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+async function loadPeople() {
+  let records = [];
+  try { records = await fetchRecords(DINGTALK_CONFIG.bases.quiz); } catch (e) {}
+  const topCode = v => (v && typeof v === 'object') ? (v.name || 'C') : (v || 'C');
+  const num = v => Number(v) || 0;
+  const visible = (records || []).filter(r => r['是否公开'] === true);
+  let list = visible.map(r => ({
+    nick: r['昵称'] || '匿名同学',
+    top: topCode(r['强项']),
+    scores: { 技控: num(r['技控']), 统筹: num(r['统筹']), 外联: num(r['外联']), 创想: num(r['创想']) },
+    me: false, avatar: null
+  }));
+  const my = JSON.parse(localStorage.getItem('myQuiz') || 'null');
+  if (my) {
+    list.push({ nick: my.nickname, top: my.top, scores: my.scores, me: true, avatar: loadAvatar() });
+  }
+  return list;
+}
+
+function placePeople() {
+  const n = people.length;
+  people.forEach((p, i) => {
+    p.x = W * (0.16 + 0.68 * (n === 1 ? 0.5 : i / (n - 1))) + (Math.random() * 24 - 12);
+    p.baseY = H - 70;
+    p.vx = (Math.random() > 0.5 ? 1 : -1) * (0.15 + Math.random() * 0.25);
+    p.phase = Math.random() * Math.PI * 2;
+    p.bobSpeed = 0.8 + Math.random() * 0.6;
+  });
+}
+
+function drawGround() {
+  ctx.fillStyle = 'rgba(107,91,142,0.12)';
+  for (let i = 0; i < 6; i++) {
+    const bw = 40 + (i % 3) * 24;
+    const bh = 40 + ((i * 17) % 50);
+    ctx.fillRect(i * (W / 6) + 10, H - 90 - bh, bw, bh);
+  }
+  const grad = ctx.createLinearGradient(0, H - 90, 0, H);
+  grad.addColorStop(0, 'rgba(107,91,142,0.18)');
+  grad.addColorStop(1, 'rgba(26,26,46,0.6)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, H - 90, W, 90);
+}
+
+function personColors(p) {
+  if (p.avatar) {
+    const o = OUTFITS[p.avatar.outfit] || OUTFITS.purple;
+    return { H: o.hat, S: '#e8c9a8', B: o.body, A: o.prop, P: o.pants };
+  }
+  const st = TYPES[p.top] || TYPES.C;
+  return { H: st.hat, S: '#e8c9a8', B: st.body, A: st.prop, P: st.pants };
+}
+
+function personMap(p, frame) {
+  const female = p.avatar ? p.avatar.gender === 'female' : false;
+  if (frame === 1) return female ? MAP_F_WALK : MAP_M_WALK;
+  return female ? MAP_F : MAP_M;
+}
+
+function drawPerson(p, t) {
+  const frame = Math.floor(t / 350) % 2;
+  const map = personMap(p, frame);
+  const bob = Math.sin(t * 0.002 * p.bobSpeed + p.phase) * 4;
+  const w = 12 * PX, h = 13 * PX;
+  const dx = p.x - w / 2;
+  const dy = p.baseY - h - bob;
+  const colors = personColors(p);
+  for (let r = 0; r < map.length; r++) {
+    for (let c = 0; c < map[r].length; c++) {
+      const ch = map[r][c];
+      if (ch === '.' || !colors[ch]) continue;
+      ctx.fillStyle = colors[ch];
+      ctx.fillRect(dx + c * PX, dy + r * PX, PX, PX);
+    }
+  }
+  ctx.textAlign = 'center';
+  ctx.font = '12px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#e8e8f0';
+  ctx.fillText(p.nick, p.x, dy - 10);
+  if (p.me) {
+    ctx.fillStyle = '#b8a5e0';
+    ctx.font = 'bold 11px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('我', p.x, dy - 26);
+  }
+  p._box = { x: p.x, y: dy, w, h };
+}
+
+function tick(t) {
+  ctx.clearRect(0, 0, W, H);
+  drawGround();
+  people.forEach(p => { p.x += p.vx; if (p.x < 50 || p.x > W - 50) p.vx *= -1; drawPerson(p, t); });
+  requestAnimationFrame(tick);
+}
+
+canvas.addEventListener('mousedown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  let hit = null, best = 1e9;
+  people.forEach(p => {
+    const b = p._box;
+    if (!b) return;
+    if (Math.abs(mx - b.x) < b.w / 2 + 10 && Math.abs(my - b.y) < b.h + 16) {
+      const d = Math.hypot(mx - b.x, my - b.y);
+      if (d < best) { best = d; hit = p; }
+    }
+  });
+  if (hit) showDetail(hit);
+});
+
+function showDetail(p) {
+  const st = TYPES[p.top] || TYPES.C;
+  const rows = SKILL_NAMES.map(name => {
+    const val = p.scores[name] || 0;
+    return `<div class="skill-row"><div class="skill-head"><span class="skill-name">${name}</span><span class="skill-val">${val}%</span></div><div class="skill-bar"><i style="width:${val}%"></i></div></div>`;
+  }).join('');
+  document.getElementById('detailBody').innerHTML = `
+    <img class="detail-medal" src="assets/badge-${p.top}.png" alt="${st.label}">
+    <div class="detail-name">${p.nick}${p.me ? '（我）' : ''}</div>
+    <div class="detail-type">${st.nick} · ${st.label}</div>
+    ${rows}
+    <div class="detail-role"><b>适合分工：</b>${ROLE_TEXT[p.top] || ''}</div>`;
+  document.getElementById('detailOverlay').classList.add('show');
+}
+function closeDetail() { document.getElementById('detailOverlay').classList.remove('show'); }
+
+/* 装扮控件 */
+const previewCanvas = document.getElementById('avatarPreview');
+const pctx = previewCanvas.getContext('2d');
+
+function renderPreview() {
+  const av = loadAvatar();
+  pctx.clearRect(0, 0, 96, 104);
+  const map = av.gender === 'female' ? MAP_F : MAP_M;
+  const o = OUTFITS[av.outfit];
+  const colors = { H: o.hat, S: '#e8c9a8', B: o.body, A: o.prop, P: o.pants };
+  const scale = 7, ox = 12, oy = 6;
+  for (let r = 0; r < map.length; r++) {
+    for (let c = 0; c < map[r].length; c++) {
+      const ch = map[r][c];
+      if (ch === '.' || !colors[ch]) continue;
+      pctx.fillStyle = colors[ch];
+      pctx.fillRect(ox + c * scale, oy + r * scale, scale, scale);
+    }
+  }
+}
+
+function buildOutfitGrid() {
+  const grid = document.getElementById('outfitGrid');
+  grid.innerHTML = '';
+  Object.entries(OUTFITS).forEach(([key, o]) => {
+    const b = document.createElement('button');
+    b.className = 'outfit-chip';
+    b.dataset.outfit = key;
+    b.innerHTML = `<span class="swatch" style="background:${o.body}"></span>${o.name}`;
+    b.addEventListener('click', () => {
+      const av = loadAvatar();
+      av.outfit = key;
+      saveAvatar(av);
+      syncAvatarUI();
+      people.forEach(p => { if (p.me) p.avatar = av; });
+      renderPreview();
+    });
+    grid.appendChild(b);
+  });
+}
+
+function syncAvatarUI() {
+  const av = loadAvatar();
+  document.querySelectorAll('#genderSeg button').forEach(b => b.classList.toggle('on', b.dataset.g === av.gender));
+  document.querySelectorAll('.outfit-chip').forEach(b => b.classList.toggle('on', b.dataset.outfit === av.outfit));
+}
+
+document.getElementById('genderSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const av = loadAvatar();
+  av.gender = btn.dataset.g;
+  saveAvatar(av);
+  syncAvatarUI();
+  people.forEach(p => { if (p.me) p.avatar = av; });
+  renderPreview();
+});
+
+buildOutfitGrid();
+syncAvatarUI();
+renderPreview();
+
+/* 星图初始化 */
+(async function initSpace() {
+  resizeSpace();
+  people = await loadPeople();
+  document.getElementById('emptyBox').style.display = people.length === 0 ? 'flex' : 'none';
+  placePeople();
+  window.addEventListener('resize', () => { resizeSpace(); placePeople(); });
+  requestAnimationFrame(tick);
+})();
+
+/* ================= 留言板 ================= */
+const MESSAGE_WEBHOOK = 'https://eomertv3pec1bou.m.pipedream.net';
+
+async function loadMessages() {
+  try {
+    const records = await fetchRecords(DINGTALK_CONFIG.bases.message);
+    const visible = records.filter(r => r['是否公开'] === true);
+    const listEl = document.getElementById('messageList');
+    if (visible.length === 0) { listEl.innerHTML = '<div class="loading">暂无留言，来抢沙发吧</div>'; return; }
+    listEl.innerHTML = visible.map(r => {
+      const nickname = r['昵称'] || '匿名同学';
+      const content = r['内容'] || '';
+      const reply = r['部长回复'] || r['回复'] || '';
+      const firstChar = nickname.charAt(0);
+      return `<div class="message-item">
+        <div class="message-header">
+          <div class="message-avatar">${firstChar}</div>
+          <div class="message-nickname">${nickname}</div>
+        </div>
+        <div class="message-content">${content}</div>
+        ${reply ? `<div class="message-reply"><div class="message-reply-label">部长回复</div><div class="message-reply-text">${reply}</div></div>` : ''}
+      </div>`;
+    }).join('');
+  } catch (e) {
+    document.getElementById('messageList').innerHTML = '<div class="loading">留言加载失败</div>';
+  }
+}
+loadMessages();
+
+async function submitMessage() {
+  const nickname = document.getElementById('msgNickname').value.trim();
+  const content = document.getElementById('msgContent').value.trim();
+  const btn = document.getElementById('msgSubmit');
+  if (!nickname || !content) { alert('请填写昵称和留言内容'); return; }
+  btn.disabled = true; btn.textContent = '提交中...';
+  try {
+    const resp = await fetch(MESSAGE_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nickname, message: content }) });
+    if (resp.ok) {
+      document.getElementById('msgNickname').value = '';
+      document.getElementById('msgContent').value = '';
+      alert('留言提交成功！审核通过后会显示在页面上');
+      loadMessages();
+    } else { alert('提交失败，请稍后再试'); }
+  } catch (e) { alert('网络错误，请稍后再试'); }
+  finally { btn.disabled = false; btn.textContent = '提交留言'; }
+}
+
+/* 点击彩蛋：星星 */
+document.addEventListener('click', (e) => {
+  const star = document.createElement('div');
+  star.textContent = '✦';
+  star.style.cssText = `position:fixed;left:${e.clientX-15}px;top:${e.clientY-15}px;font-size:${20+Math.random()*20}px;color:#b8a5d9;pointer-events:none;z-index:9999;animation:floatUp 1s ease-out forwards;`;
+  document.body.appendChild(star);
+  setTimeout(() => star.remove(), 1000);
+});
+const starStyle = document.createElement('style');
+starStyle.textContent = `@keyframes floatUp{0%{transform:translateY(0) scale(1) rotate(0deg);opacity:1}100%{transform:translateY(-80px) scale(0.5) rotate(180deg);opacity:0}}`;
+document.head.appendChild(starStyle);
+</script>
+</body>
+</html>

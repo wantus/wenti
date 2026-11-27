@@ -229,6 +229,41 @@ body {
   box-shadow: 0 8px 24px rgba(184,165,224,0.15);
   border-color: rgba(184,165,224,0.25);
 }
+
+/* 测评活动封面卡 */
+.quiz-cover {
+  position: relative; overflow: hidden; cursor: pointer;
+  margin: 20px 0; padding: 28px 26px; border-radius: 20px;
+  background: linear-gradient(135deg, rgba(157,143,196,0.22), rgba(107,91,142,0.12));
+  border: 1px solid rgba(184,165,224,0.25);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.quiz-cover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(184,165,224,0.45);
+  box-shadow: 0 12px 32px rgba(157,143,196,0.25);
+}
+.quiz-cover-glow {
+  position: absolute; top: -60px; right: -40px; width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(184,165,224,0.35), transparent 70%);
+  pointer-events: none;
+}
+.quiz-cover-badge {
+  display: inline-block; font-size: 12px; letter-spacing: 1px; color: #d4c5f0;
+  background: rgba(184,165,224,0.18); padding: 6px 14px; border-radius: 100px; margin-bottom: 16px;
+}
+.quiz-cover h3 {
+  font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 700;
+  color: var(--text); letter-spacing: 1px; margin-bottom: 10px;
+}
+.quiz-cover p { color: var(--text-light); font-size: 14px; line-height: 1.7; margin-bottom: 20px; }
+.quiz-cover-btn {
+  display: inline-block; font-size: 14px; font-weight: 600; letter-spacing: 1px; color: #fff;
+  background: linear-gradient(135deg, #9d8fc4, #7b6ba8);
+  padding: 11px 26px; border-radius: 100px;
+  box-shadow: 0 6px 20px rgba(157,143,196,0.35);
+}
 .feature-icon {
   font-size: 32px;
   margin-bottom: 12px;
@@ -473,8 +508,7 @@ body {
     <a href="index.html" class="active">首页</a>
     <a href="member.html">团队</a>
     <a href="moments.html">印记</a>
-    <a href="space.html">空间</a>
-    <a href="message.html">留言</a>
+    <a href="interact.html">互动</a>
   </div>
 </nav>
 
@@ -535,6 +569,15 @@ body {
             <div class="feature-label">体</div>
           </div>
         </div>
+      </div>
+
+      <!-- 测评活动封面 -->
+      <div class="quiz-cover" onclick="location.href='interact.html#quiz'">
+        <div class="quiz-cover-glow"></div>
+        <div class="quiz-cover-badge">✦ 工作性格测评</div>
+        <h3>测一测你在文体部的强项</h3>
+        <p>25 道情境小题 · 技控 / 统筹 / 外联 / 创想</p>
+        <span class="quiz-cover-btn">开始测评 →</span>
       </div>
 
       <div id="noticeList" class="loading">加载中...</div>
