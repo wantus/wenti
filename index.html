@@ -3,28 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="assets/badge.png">
 <title>南开滨海文体部</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #1a121e;
-  --bg-card: rgba(50,30,50,0.85);
-  --primary: #d48bc4;
-  --primary-light: #c47ab8;
-  --accent: #8b5b8e;
-  --text: #f0e8ee;
-  --text-light: #b09aa8;
+  --bg: #12121e;
+  --bg-card: rgba(30,30,50,0.85);
+  --primary: #b8a5e0;
+  --primary-light: #9d8fc4;
+  --accent: #6b5b8e;
+  --text: #e8e8f0;
+  --text-light: #9a9ab0;
   --shadow: 0 4px 24px rgba(0,0,0,0.3);
   --shadow-hover: 0 8px 32px rgba(0,0,0,0.4);
   --radius: 20px;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
+html { background: #1a1a2e; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
-  background-color: #1e1a28;
-  background: linear-gradient(90deg, #3a1a35 0%, #251a2e 50%, #1e1a28 100%);
+  background-color: #1a1a2e;
+  background-image: linear-gradient(90deg, #2a1a3a 0%, #1a1a2e 50%, #1a2030 100%);
   background-size: 200% 200%;
   animation: wave 8s ease-in-out infinite;
   min-height: 100vh;
@@ -37,42 +39,42 @@ body {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
 }
-nav {
-  background: linear-gradient(135deg, 
-    rgba(255,255,255,0.08) 0%, 
-    rgba(212,139,196,0.08) 50%, 
-    rgba(255,255,255,0.04) 100%);
-  backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
-  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
-  padding: 12px 24px;
-  margin: 16px 24px 0;
+/* 顶部居中品牌徽章（悬浮玻璃胶囊） */
+.top-brand {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  padding: 16px 24px 0;
   position: sticky;
   top: 16px;
   z-index: 100;
+}
+.top-brand .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
   border-radius: 100px;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,0.08) 0%,
+    rgba(184,165,224,0.06) 50%,
+    rgba(255,255,255,0.04) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
   border: 1px solid rgba(255,255,255,0.18);
-  box-shadow: 
+  box-shadow:
     0 8px 32px rgba(0,0,0,0.2),
     inset 0 1px 0 rgba(255,255,255,0.15),
     inset 0 -1px 0 rgba(255,255,255,0.05);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
-nav .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-nav .brand img {
+.top-brand .brand img {
   width: 36px;
   height: 36px;
   border-radius: 10px;
   object-fit: cover;
   box-shadow: 0 0 16px rgba(184,165,224,0.2);
 }
-nav .brand span {
+.top-brand .brand span {
   font-size: 17px;
   font-weight: 600;
   background: linear-gradient(135deg, #d4c5f0, #9d8fc4);
@@ -81,31 +83,61 @@ nav .brand span {
   background-clip: text;
   letter-spacing: 1px;
 }
-nav .links { display: flex; gap: 4px; }
-nav .links a {
+/* 底部悬浮导航（悬浮玻璃胶囊） */
+.bottom-nav {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: linear-gradient(135deg,
+    rgba(255,255,255,0.08) 0%,
+    rgba(184,165,224,0.06) 50%,
+    rgba(255,255,255,0.04) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  padding: 10px 16px;
+  border-radius: 100px;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.15),
+    inset 0 -1px 0 rgba(255,255,255,0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.bottom-nav .links { display: flex; gap: 4px; }
+.bottom-nav .links a {
   text-decoration: none;
   color: var(--text-light);
   font-size: 14px;
   font-weight: 500;
-  padding: 8px 18px;
+  padding: 8px 16px;
   border-radius: 100px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
+  white-space: nowrap;
 }
-nav .links a:hover { 
-  color: var(--primary); 
+.bottom-nav .links a:hover {
+  color: var(--primary);
   background: rgba(184,165,224,0.08);
   transform: translateY(-1px);
 }
-nav .links a.active {
+.bottom-nav .links a.active {
   color: #fff;
   background: linear-gradient(135deg, #9d8fc4, #7b6ba8);
   box-shadow: 0 4px 20px rgba(157,143,196,0.35);
 }
-.container { max-width: 800px; margin: 0 auto; padding: 60px 24px; }
+.container { max-width: 1100px; margin: 0 auto; padding: 60px 24px 120px; }
+.layout-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 48px;
+  align-items: start;
+}
+.layout-left, .layout-right { min-width: 0; }
 .hero {
   text-align: center;
-  margin-bottom: 56px;
+  margin-bottom: 32px;
 }
 .hero .crest {
   width: 100px;
@@ -168,7 +200,7 @@ nav .links a.active {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
-  margin: 40px 0;
+  margin: 0 0 28px;
 }
 .feature-card {
   background: var(--bg-card);
@@ -314,10 +346,10 @@ nav .links a.active {
   line-height: 1.5;
 }
 .spirit {
-  display: flex;
-  justify-content: center;
-  gap: 32px;
-  margin: 40px 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin: 0;
   padding: 24px;
   background: var(--bg-card);
   border: 1px solid rgba(184,165,224,0.08);
@@ -476,123 +508,6 @@ nav .links a.active {
   font-size: 14px;
 }
 
-/* 留言板 */
-.message-section {
-  margin-top: 40px;
-}
-.section-title {
-  font-family: 'Noto Serif SC', serif;
-  font-size: 28px;
-  color: var(--primary);
-  margin-bottom: 20px;
-  text-align: center;
-}
-.message-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.message-form input,
-.message-form textarea {
-  background: rgba(0,0,0,0.2);
-  border: 1px solid rgba(212,139,196,0.2);
-  border-radius: 12px;
-  padding: 14px 16px;
-  color: var(--text);
-  font-size: 15px;
-  font-family: inherit;
-  outline: none;
-  transition: border-color 0.2s;
-  resize: vertical;
-}
-.message-form input:focus,
-.message-form textarea:focus {
-  border-color: var(--primary);
-}
-.message-form input::placeholder,
-.message-form textarea::placeholder {
-  color: var(--text-light);
-}
-.message-form button {
-  background: linear-gradient(135deg, var(--primary), var(--primary-light));
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  color: #1a121e;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.message-form button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(212,139,196,0.3);
-}
-.message-form button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-.message-list {
-  margin-top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.message-item {
-  background: var(--bg-card);
-  border-radius: 16px;
-  padding: 20px 24px;
-  border: 1px solid rgba(212,139,196,0.15);
-}
-.message-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.message-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--primary), var(--accent));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #1a121e;
-  font-weight: 700;
-  font-size: 16px;
-}
-.message-nickname {
-  font-weight: 600;
-  color: var(--text);
-  font-size: 15px;
-}
-.message-content {
-  color: var(--text-light);
-  font-size: 15px;
-  line-height: 1.7;
-  white-space: pre-line;
-}
-.message-reply {
-  margin-top: 14px;
-  padding: 14px 16px;
-  background: rgba(212,139,196,0.08);
-  border-left: 3px solid var(--primary);
-  border-radius: 0 10px 10px 0;
-}
-.message-reply-label {
-  font-size: 13px;
-  color: var(--primary);
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-.message-reply-text {
-  color: var(--text-light);
-  font-size: 14px;
-  line-height: 1.7;
-  white-space: pre-line;
-}
 .deco {
   position: fixed;
   opacity: 0.5;
@@ -609,11 +524,23 @@ nav .links a.active {
   right: 20px;
   width: 90px;
 }
+@media (max-width: 860px) {
+  .layout-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
 @media (max-width: 600px) {
-  nav { padding: 12px 20px; }
-  nav .links a { padding: 6px 12px; font-size: 13px; }
+  .bottom-nav { padding: 8px 12px; max-width: 94vw; }
+  .bottom-nav .links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+  }
+  .bottom-nav .links a { padding: 6px 10px; font-size: 12px; }
   .container { padding: 40px 16px; }
   .hero h1 { font-size: 28px; }
+  #typewriter { font-size: 30px !important; letter-spacing: 4px !important; }
   .card { padding: 24px; }
 }
 
@@ -630,7 +557,7 @@ nav .links a.active {
   from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: scale(1); }
 }
-nav { animation: fadeInDown 0.6s ease-out both; }
+.top-brand, .bottom-nav { animation: fadeInDown 0.6s ease-out both; }
 .hero h1 { animation: scaleIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both; }
 .hero p { animation: fadeInUp 0.6s ease-out 0.5s both; }
 .card { animation: fadeInUp 0.5s ease-out both; }
@@ -640,52 +567,92 @@ nav { animation: fadeInDown 0.6s ease-out both; }
 .card:nth-child(4) { animation-delay: 1.05s; }
 .card:nth-child(5) { animation-delay: 1.2s; }
 .card:nth-child(6) { animation-delay: 1.35s; }
+
+.top-brand .brand { text-decoration: none; cursor: pointer; }
 </style>
 </head>
 <body>
-<nav>
-  <div class="brand">
-    <img src="https://aka.doubaocdn.com/s/EDVt2xF5Zr" alt="部徽">
+<header class="top-brand">
+  <a class="brand" href="index.html">
+    <img src="assets/badge.png" alt="部徽">
     <span>文体部</span>
-  </div>
+  </a>
+</header>
+<nav class="bottom-nav">
   <div class="links">
     <a href="index.html" class="active">首页</a>
     <a href="member.html">成员</a>
     <a href="gallery.html">相册</a>
     <a href="log.html">日志</a>
+    <a href="quiz.html">测评</a>
+    <a href="space.html">空间</a>
+    <a href="message.html">留言板</a>
   </div>
 </nav>
 
-<div class="container">
-  <div class="hero">
-    <!-- 打字机转场 -->
-    <div id="typewriter" style="
-      font-family:'Noto Serif SC',serif;
-      font-size:40px;
-      font-weight:700;
-      color:#7b6bb0;
-      min-height:64px;
-      margin-bottom:16px;
-      letter-spacing:8px;
-      transition:all 0.3s ease;
-    ">
-      <span id="typeText"></span><span style="display:inline-block;width:3px;background:#9d8fc4;animation:blink 1s infinite;margin-left:4px;">&nbsp;</span>
-    </div>
-    
-    <p id="greeting"></p>
-  </div>
+<img class="deco pig" src="assets/pig.png" alt="小猪">
+<img class="deco pony" src="assets/pony.png" alt="小马">
 
-  <!-- 部门特色 -->
-  <div class="features">
-    <div class="feature-card" onclick="flipExpand('wen')">
-      <div class="feature-content">
-        <div class="feature-label">文</div>
+<div class="container">
+  <div class="layout-grid">
+    <!-- 左栏：门面（标题 + 问候 + 部门精神） -->
+    <div class="layout-left">
+      <div class="hero">
+        <!-- 打字机转场 -->
+        <div id="typewriter" style="
+          font-family:'Noto Serif SC',serif;
+          font-size:40px;
+          font-weight:700;
+          color:#7b6bb0;
+          min-height:64px;
+          margin-bottom:16px;
+          letter-spacing:8px;
+          transition:all 0.3s ease;
+        ">
+          <span id="typeText"></span><span style="display:inline-block;width:3px;background:#9d8fc4;animation:blink 1s infinite;margin-left:4px;">&nbsp;</span>
+        </div>
+
+        <p id="greeting"></p>
+      </div>
+
+      <!-- 部门精神 -->
+      <div class="spirit">
+        <div class="spirit-item">
+          <div class="spirit-char">明</div>
+          <div class="spirit-name">明学</div>
+        </div>
+        <div class="spirit-item">
+          <div class="spirit-char">理</div>
+          <div class="spirit-name">理性</div>
+        </div>
+        <div class="spirit-item">
+          <div class="spirit-char">敬</div>
+          <div class="spirit-name">敬业</div>
+        </div>
+        <div class="spirit-item">
+          <div class="spirit-char">爱</div>
+          <div class="spirit-name">仁爱</div>
+        </div>
       </div>
     </div>
-    <div class="feature-card" onclick="flipExpand('ti')">
-      <div class="feature-content">
-        <div class="feature-label">体</div>
+
+    <!-- 右栏：动态内容（文体卡片 + 公告） -->
+    <div class="layout-right">
+      <!-- 部门特色 -->
+      <div class="features">
+        <div class="feature-card" onclick="flipExpand('wen')">
+          <div class="feature-content">
+            <div class="feature-label">文</div>
+          </div>
+        </div>
+        <div class="feature-card" onclick="flipExpand('ti')">
+          <div class="feature-content">
+            <div class="feature-label">体</div>
+          </div>
+        </div>
       </div>
+
+      <div id="noticeList" class="loading">加载中...</div>
     </div>
   </div>
 
@@ -700,41 +667,8 @@ nav { animation: fadeInDown 0.6s ease-out both; }
       </div>
     </div>
   </div>
-
-  <!-- 部门精神 -->
-  <div class="spirit">
-    <div class="spirit-item">
-      <div class="spirit-char">明</div>
-      <div class="spirit-name">明学</div>
-    </div>
-    <div class="spirit-item">
-      <div class="spirit-char">理</div>
-      <div class="spirit-name">理性</div>
-    </div>
-    <div class="spirit-item">
-      <div class="spirit-char">敬</div>
-      <div class="spirit-name">敬业</div>
-    </div>
-    <div class="spirit-item">
-      <div class="spirit-char">爱</div>
-      <div class="spirit-name">仁爱</div>
-    </div>
-  </div>
-  
-  <div id="noticeList" class="loading">加载中...</div>
-
-  <!-- 留言板 -->
-  <section class="message-section">
-    <h2 class="section-title">留言板</h2>
-    <div class="message-form card">
-      <input type="text" id="msgNickname" placeholder="你的昵称" maxlength="20" required>
-      <textarea id="msgContent" placeholder="想说点什么..." rows="3" maxlength="500" required></textarea>
-      <button id="msgSubmit" onclick="submitMessage()">提交留言</button>
-    </div>
-    <div id="messageList" class="message-list"></div>
-  </section>
 </div>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script src="particles.js"></script>
 <script>
 // 打字机转场动画
@@ -846,11 +780,11 @@ function flipExpand(type) {
   if (type === 'wen') {
     title.textContent = '文';
     text.innerHTML = '承办礼堂大部分活动，负责电脑控制、灯光操纵、音频调节、后台管理，用技术为舞台保驾护航：<br><br>元旦晚会、海棠节、舞蹈节、青莲杯、南开好声音、话剧节、中秋晚会、合唱节';
-    bg.src = 'https://aka.doubaocdn.com/s/70MCX4m6ch';
+    bg.src = 'assets/bg-wen.jpg';
   } else {
     title.textContent = '体';
     text.innerHTML = '举办重大体育赛事，组织运动竞技，强健学生体魄，用运动点燃青春：<br><br>运动会、三六杯、五虎杯';
-    bg.src = 'https://aka.doubaocdn.com/s/TPilbySQ49';
+    bg.src = 'assets/bg-ti.jpg';
   }
   overlay.classList.add('show');
 }
@@ -881,80 +815,6 @@ async function loadNotices() {
   }
 }
 loadNotices();
-
-// ========== 留言板 ==========
-// Pipedream webhook 地址
-const MESSAGE_WEBHOOK = 'https://eomertv3pec1bou.m.pipedream.net';
-
-async function loadMessages() {
-  try {
-    const records = await fetchRecords(DINGTALK_CONFIG.bases.message);
-    const visible = records.filter(r => r['是否公开'] === true);
-    const listEl = document.getElementById('messageList');
-    if (visible.length === 0) {
-      listEl.innerHTML = '<div class="loading">暂无留言，来抢沙发吧</div>';
-      return;
-    }
-    listEl.innerHTML = visible.map(r => {
-      const nickname = r['昵称'] || '匿名同学';
-      const content = r['内容'] || '';
-      const reply = r['部长回复'] || r['回复'] || '';
-      const firstChar = nickname.charAt(0);
-      return `<div class="message-item">
-        <div class="message-header">
-          <div class="message-avatar">${firstChar}</div>
-          <div class="message-nickname">${nickname}</div>
-        </div>
-        <div class="message-content">${content}</div>
-        ${reply ? `<div class="message-reply">
-          <div class="message-reply-label">部长回复</div>
-          <div class="message-reply-text">${reply}</div>
-        </div>` : ''}
-      </div>`;
-    }).join('');
-  } catch (e) {
-    document.getElementById('messageList').innerHTML = '<div class="loading">留言加载失败</div>';
-  }
-}
-loadMessages();
-
-async function submitMessage() {
-  const nickname = document.getElementById('msgNickname').value.trim();
-  const content = document.getElementById('msgContent').value.trim();
-  const btn = document.getElementById('msgSubmit');
-
-  if (!nickname || !content) {
-    alert('请填写昵称和留言内容');
-    return;
-  }
-  if (MESSAGE_WEBHOOK.includes('你的地址')) {
-    alert('留言服务还没配置好，请先配置 Pipedream webhook');
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = '提交中...';
-
-  try {
-    const resp = await fetch(MESSAGE_WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname, message: content })
-    });
-    if (resp.ok) {
-      document.getElementById('msgNickname').value = '';
-      document.getElementById('msgContent').value = '';
-      alert('留言提交成功！审核通过后会显示在页面上');
-    } else {
-      alert('提交失败，请稍后再试');
-    }
-  } catch (e) {
-    alert('网络错误，请稍后再试');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '提交留言';
-  }
-}
 
 // 点击彩蛋：随机蹦出小星星
 document.addEventListener('click', (e) => {

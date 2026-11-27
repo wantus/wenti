@@ -12,7 +12,14 @@ jobs:
       contents: write  # 允许提交代码
     steps:
       - uses: actions/checkout@v4
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: 拉取钉钉数据
+        env:
+          DINGTALK_APP_KEY: ${{ secrets.DINGTALK_APP_KEY }}
+          DINGTALK_APP_SECRET: ${{ secrets.DINGTALK_APP_SECRET }}
         run: python3 fetch_data.py
       - name: 提交 data.json
         run: |

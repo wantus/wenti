@@ -5,7 +5,8 @@ const DINGTALK_CONFIG = {
     members: 'members',
     gallery: 'gallery',
     log: 'log',
-    message: 'message'
+    message: 'message',
+    quiz: 'quiz'
   }
 };
 

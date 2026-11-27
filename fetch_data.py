@@ -7,11 +7,13 @@ UNION_ID = 'tdNRTpKzlkOW3iShbstiP0eQiEiE'
 SHEET_ID = 'hERWDMS'
 
 BASES = {
-    'notice': 'MyQA2dXW7Zj9lbyntdjrkrm08zlwrZgb',
-    'members': '4lgGw3P8vzZva9bKHnNYvA9l85daZ90D',
-    'gallery': 'wva2dxOW430Klr7ZcnDbAgpK8bkz3BRL',
-    'log': '1zknDm0WR2x3qbG5IdyDBReOWBQEx5rG',
-    'message': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4'
+    'notice': {'base': 'MyQA2dXW7Zj9lbyntdjrkrm08zlwrZgb', 'sheet': SHEET_ID},
+    'members': {'base': '4lgGw3P8vzZva9bKHnNYvA9l85daZ90D', 'sheet': SHEET_ID},
+    'gallery': {'base': 'wva2dxOW430Klr7ZcnDbAgpK8bkz3BRL', 'sheet': SHEET_ID},
+    'log': {'base': '1zknDm0WR2x3qbG5IdyDBReOWBQEx5rG', 'sheet': SHEET_ID},
+    'message': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': SHEET_ID},
+    # 测评结果表：与留言板同一篇 AI 表格文档下的独立数据表
+    'quiz': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': 'yakIHon'}
 }
 
 def get_token():
@@ -22,9 +24,9 @@ def get_token():
     with urllib.request.urlopen(req) as r:
         return json.loads(r.read())['accessToken']
 
-def list_records(token, base_id):
+def list_records(token, base_id, sheet_id):
     req = urllib.request.Request(
-        f'https://api.dingtalk.com/v1.0/notable/bases/{base_id}/sheets/{SHEET_ID}/records/list?operatorId={UNION_ID}',
+        f'https://api.dingtalk.com/v1.0/notable/bases/{base_id}/sheets/{sheet_id}/records/list?operatorId={UNION_ID}',
         data=json.dumps({'maxResults': 100}).encode(),
         headers={'x-acs-dingtalk-access-token': token, 'Content-Type': 'application/json'},
         method='POST')
@@ -36,12 +38,12 @@ def list_records(token, base_id):
 def main():
     token = get_token()
     result = {}
-    for name, base_id in BASES.items():
-        if not base_id:
+    for name, cfg in BASES.items():
+        if not cfg['base']:
             result[name] = []
             print(f'{name}: 未配置，跳过')
             continue
-        result[name] = list_records(token, base_id)
+        result[name] = list_records(token, cfg['base'], cfg['sheet'])
         print(f'{name}: {len(result[name])} 条记录')
     
     with open('data.json', 'w', encoding='utf-8') as f:
