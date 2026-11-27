@@ -226,6 +226,49 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ---------- 后端数据统计条（成员 / 测评 / 留言） ---------- */
+.stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto 28px;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid rgba(184,165,224,0.12);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--shadow);
+}
+.stats-bar .stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+}
+.stats-bar .stat-num {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 24px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #d4c5f0, #9d8fc4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.stats-bar .stat-label {
+  font-size: 12px;
+  color: var(--text-light);
+  letter-spacing: 2px;
+}
+.stats-bar .stat-div {
+  width: 1px;
+  height: 28px;
+  background: rgba(184,165,224,0.18);
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 860px) {
   .container { padding: 34px 20px 128px; }

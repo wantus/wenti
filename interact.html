@@ -346,7 +346,7 @@ const QUESTIONS = [
 const NICKNAMES = { J: '技术中控', C: '调度中枢', W: '外联先锋', I: '创意脑暴' };
 const ROLE_MAP = { J: '设备操作、灯光音响、后台技术保障', C: '流程编排、人员调度、现场协调', W: '宣传对接、主持暖场、对外沟通', I: '策划创意、主题文案、视觉设计' };
 const GROWTH_MAP = { J: '多接触人际沟通和协调，别只守在设备旁', C: '留出一点空间给创意，别把流程框得太死', W: '多留意后台细节和落地执行，别只图热闹', I: '把想法盯到落地，避免停在脑洞阶段' };
-const QUIZ_WEBHOOK = 'https://eomertv3pec1bou.m.pipedream.net';
+const QUIZ_WEBHOOK = WEBHOOK_URL;
 
 const quizApp = document.getElementById('app');
 let step = 0;
@@ -511,12 +511,20 @@ async function loadPeople() {
   const topCode = v => (v && typeof v === 'object') ? (v.name || 'C') : (v || 'C');
   const num = v => Number(v) || 0;
   const visible = (records || []).filter(r => r['是否公开'] === true);
-  let list = visible.map(r => ({
-    nick: r['昵称'] || '匿名同学',
-    top: topCode(r['强项']),
-    scores: { 技控: num(r['技控']), 统筹: num(r['统筹']), 外联: num(r['外联']), 创想: num(r['创想']) },
-    me: false, avatar: null
-  }));
+  let list = visible.map(r => {
+    // 装扮优先取后端测评表的 性别/套装，缺失时回退默认
+    const g = r['性别'];
+    const o = r['套装'];
+    const avatar = (g || o)
+      ? { gender: g === 'female' ? 'female' : 'male', outfit: OUTFITS[o] ? o : 'purple' }
+      : null;
+    return {
+      nick: r['昵称'] || '匿名同学',
+      top: topCode(r['强项']),
+      scores: { 技控: num(r['技控']), 统筹: num(r['统筹']), 外联: num(r['外联']), 创想: num(r['创想']) },
+      me: false, avatar
+    };
+  });
   const my = JSON.parse(localStorage.getItem('myQuiz') || 'null');
   if (my) {
     list.push({ nick: my.nickname, top: my.top, scores: my.scores, me: true, avatar: loadAvatar() });
@@ -748,7 +756,7 @@ renderPreview();
 })();
 
 /* ================= 留言板（并入星图） ================= */
-const MESSAGE_WEBHOOK = 'https://eomertv3pec1bou.m.pipedream.net';
+const MESSAGE_WEBHOOK = WEBHOOK_URL;
 let visibleMessages = [];
 let messageMap = {};   // 昵称 -> 最新一条留言内容
 
@@ -803,6 +811,7 @@ async function loadMessages() {
   attachBubbles();
 }
 loadMessages();
+trackPageView();
 
 async function submitMessage() {
   const nickname = normalizeName(document.getElementById('msgNickname').value);

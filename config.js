@@ -6,9 +6,13 @@ const DINGTALK_CONFIG = {
     gallery: 'gallery',
     log: 'log',
     message: 'message',
-    quiz: 'quiz'
+    quiz: 'quiz',
+    pv: 'pv'
   }
 };
+
+// 统一后端写入中转（Pipedream → 钉钉表）
+const WEBHOOK_URL = 'https://eomertv3pec1bou.m.pipedream.net';
 
 let _data = null;
 
@@ -18,4 +22,20 @@ async function fetchRecords(type) {
     _data = await res.json();
   }
   return _data[type] || [];
+}
+
+// 页面访问上报：写入后端访问记录表，前端用记录总数统计访问量
+async function trackPageView(page) {
+  try {
+    const path = location.pathname.split('/').pop() || 'index.html';
+    await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'pv',
+        page: page || path,
+        time: new Date().toISOString()
+      })
+    });
+  } catch (e) { /* 访问上报失败不影响页面 */ }
 }

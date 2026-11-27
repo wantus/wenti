@@ -13,7 +13,9 @@ BASES = {
     'log': {'base': '1zknDm0WR2x3qbG5IdyDBReOWBQEx5rG', 'sheet': SHEET_ID},
     'message': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': SHEET_ID},
     # 测评结果表：与留言板同一篇 AI 表格文档下的独立数据表
-    'quiz': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': 'yakIHon'}
+    'quiz': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': 'yakIHon'},
+    # 访问记录表：统计本站访问量（记录条数即 PV）
+    'pv': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': 'Zce7zlr'}
 }
 
 def get_token():

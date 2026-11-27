@@ -9,6 +9,7 @@ export default defineComponent({
     const BASE_ID = 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4';
     const SHEET_MESSAGE = 'hERWDMS'; // 留言板
     const SHEET_QUIZ = 'yakIHon';   // 测评结果
+    const SHEET_PV = 'Zce7zlr';     // 访问记录
 
     const body = steps.trigger.event.body || {};
 
@@ -23,9 +24,18 @@ export default defineComponent({
 
     let sheetId, fields;
 
-    if (body.type === 'quiz') {
+    if (body.type === 'pv') {
+      // 访问记录 → 访问记录表（记录条数即本站访问量）
+      sheetId = SHEET_PV;
+      fields = {
+        '标题': body.page || 'index.html',
+        '页面': body.page || '',
+        '时间': body.time || ''
+      };
+    } else if (body.type === 'quiz') {
       // 技能测评结果 → 测评结果表
       const s = body.scores || {};
+      const av = body.avatar || {};
       sheetId = SHEET_QUIZ;
       fields = {
         '昵称': body.nickname || '路人甲',
@@ -34,6 +44,8 @@ export default defineComponent({
         '统筹': Number(s['统筹']) || 0,
         '外联': Number(s['外联']) || 0,
         '创想': Number(s['创想']) || 0,
+        '性别': av.gender || '',
+        '套装': av.outfit || '',
         '是否公开': true
       };
     } else {

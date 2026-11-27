@@ -292,14 +292,13 @@
   </div>
 </div>
 
-<!-- 访问统计 -->
+<!-- 后端访问统计：访问记录表条数即本站访问量 -->
 <div style="text-align:center; padding:0 24px 120px; color:var(--text-light); font-size:13px; opacity:0.6;">
-  <span id="busuanzi_container_site_pv">本站访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+  本站访问量 <span id="sitePv">–</span> 次
 </div>
 
 <script src="config.js?v=2"></script>
 <script src="particles.js"></script>
-<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 <script>
 // ===== 成员档案 =====
 const SKILL_IMG = { J: 'assets/badge-J.png', C: 'assets/badge-C.png', W: 'assets/badge-W.png', I: 'assets/badge-I.png' };
@@ -362,6 +361,16 @@ async function loadMembers() {
   }
 }
 loadMembers();
+
+// 后端访问量：访问记录表条数
+async function loadPv() {
+  try {
+    const pv = await fetchRecords(DINGTALK_CONFIG.bases.pv);
+    document.getElementById('sitePv').textContent = pv.length;
+  } catch (e) {}
+}
+loadPv();
+trackPageView();
 
 // ===== 点击彩蛋：星星 =====
 document.addEventListener('click', (e) => {
