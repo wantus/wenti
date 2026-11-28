@@ -40,10 +40,14 @@ export default defineComponent({
       fields = {
         '昵称': body.nickname || '路人甲',
         '强项': body.top || 'C',
+        '人格': body.roleName || '',
         '技控': Number(s['技控']) || 0,
         '统筹': Number(s['统筹']) || 0,
         '外联': Number(s['外联']) || 0,
         '创想': Number(s['创想']) || 0,
+        '分工建议': body.roles || '',
+        '成长建议': body.growths || '',
+        '答题明细': body.detail || '',
         '性别': av.gender || '',
         '套装': av.outfit || '',
         '是否公开': true

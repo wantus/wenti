@@ -351,6 +351,7 @@ const QUIZ_WEBHOOK = WEBHOOK_URL;
 const quizApp = document.getElementById('app');
 let step = 0;
 let lastResult = null;
+let answers = [];
 const votes = QUIZ_SKILLS.map(() => ({ strong: 0, total: 0 }));
 
 function renderQuizStart() {
@@ -365,7 +366,7 @@ function renderQuizStart() {
       <button class="btn-primary" onclick="startQuiz()">开始测评</button>
     </div>`;
 }
-function startQuiz() { step = 0; votes.forEach(v => { v.strong = 0; v.total = 0; }); renderQuestion(); }
+function startQuiz() { step = 0; answers = []; votes.forEach(v => { v.strong = 0; v.total = 0; }); renderQuestion(); }
 function renderQuestion() {
   const item = QUESTIONS[step];
   const pct = Math.round(step / QUESTIONS.length * 100);
@@ -384,6 +385,7 @@ function choose(side) {
   const item = QUESTIONS[step];
   votes[item.skill].total++;
   if (side === 'a') votes[item.skill].strong++;
+  answers.push({ skill: item.skill, side });
   step++;
   if (step < QUESTIONS.length) renderQuestion(); else renderResult();
 }
@@ -422,6 +424,7 @@ function renderResult() {
     <div class="result-block" style="text-align:center;"><input id="quizNick" class="nick-input" placeholder="起个昵称，出现在星图里（可不填）" maxlength="12"></div>
     <div class="result-actions">
       <button class="btn-ghost" onclick="startQuiz()">重新测一次</button>
+      <button class="btn-ghost" onclick="saveResultImage()">保存为图片</button>
       <button class="btn-primary" onclick="submitAndGo()">提交并进入星图</button>
     </div>`;
 }
@@ -431,12 +434,188 @@ async function submitAndGo() {
   const scores = {};
   lastResult.detail.forEach(d => { scores[d.sk.name] = d.ratio; });
   const avatar = loadAvatar();
-  const payload = { type: 'quiz', nickname, top: lastResult.top.sk.code, topName: lastResult.top.sk.name, scores, avatar };
+  const topCode = lastResult.top.sk.code;
+  const rank = lastResult.ranked;
+  const roleName = NICKNAMES[topCode];
+  const topCodes = rank.slice(0, 2).map(x => x.sk.name).join(' · ');
+  const roles = rank.slice(0, 2).map(x => ROLE_MAP[x.sk.code]).join('；');
+  const growths = rank.slice(-2).map(x => GROWTH_MAP[x.sk.code]).join('；');
+  const dimSummary = QUIZ_SKILLS.map((sk, i) => `${sk.name} ${votes[i].strong}/${votes[i].total}`).join('；');
+  const answerSeq = answers.map((a, i) => `${i + 1}${a.side.toUpperCase()}`).join(' ');
+  const detail = dimSummary + '｜作答：' + answerSeq;
+  const payload = { type: 'quiz', nickname, top: topCode, topName: lastResult.top.sk.name, roleName, topCodes, roles, growths, detail, scores, avatar };
   localStorage.setItem('myQuiz', JSON.stringify({ ...payload, time: Date.now() }));
   try {
     await fetch(QUIZ_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
   } catch (e) {}
   switchView('space');
+}
+
+/* ===== 测评结果海报：保存为图片 ===== */
+function loadPosterImage(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = src;
+  });
+}
+function posterRoundRect(c2, px, py, w, h, r) {
+  c2.beginPath();
+  c2.moveTo(px + r, py);
+  c2.arcTo(px + w, py, px + w, py + h, r);
+  c2.arcTo(px + w, py + h, px, py + h, r);
+  c2.arcTo(px, py + h, px, py, r);
+  c2.arcTo(px, py, px + w, py, r);
+  c2.closePath();
+}
+function posterWrap(c2, text, maxW) {
+  const lines = [];
+  let cur = '';
+  for (const ch of text) {
+    if (c2.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; }
+    else cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+async function saveResultImage() {
+  if (!lastResult) return;
+  const nick = (document.getElementById('quizNick')?.value || '').trim() || '路人甲';
+  const rank = lastResult.ranked;
+  const topCode = lastResult.top.sk.code;
+  const roleName = NICKNAMES[topCode];
+  const topCodes = rank.slice(0, 2).map(x => x.sk.name).join(' · ');
+  const roles = rank.slice(0, 2).map(x => ROLE_MAP[x.sk.code]);
+  const growths = rank.slice(-2).map(x => GROWTH_MAP[x.sk.code]);
+  let badgeImg, qrImg;
+  try {
+    await document.fonts.ready;
+    [badgeImg, qrImg] = await Promise.all([
+      loadPosterImage(`assets/badge-${topCode}.png`),
+      loadPosterImage('assets/qrcode.png')
+    ]);
+  } catch (e) { return; }
+
+  const W = 1080, H = 1620;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const c2 = c.getContext('2d');
+
+  // 背景渐变
+  const bg = c2.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#221a3a');
+  bg.addColorStop(0.55, '#37295a');
+  bg.addColorStop(1, '#4a3a75');
+  c2.fillStyle = bg; c2.fillRect(0, 0, W, H);
+
+  // 柔光斑
+  const glow = (cx, cy, r, col) => {
+    const rg = c2.createRadialGradient(cx, cy, 0, cx, cy, r);
+    rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    c2.fillStyle = rg; c2.fillRect(cx - r, cy - r, r * 2, r * 2);
+  };
+  glow(200, 260, 360, 'rgba(184,165,224,0.20)');
+  glow(900, 1320, 420, 'rgba(157,143,196,0.18)');
+
+  // 繁星（固定伪随机，保证每次一致）
+  let seed = 7;
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (let i = 0; i < 70; i++) {
+    c2.globalAlpha = rnd() * 0.5 + 0.15;
+    c2.fillStyle = '#e8dff5';
+    c2.beginPath(); c2.arc(rnd() * W, rnd() * H, rnd() * 2.2 + 0.6, 0, Math.PI * 2); c2.fill();
+  }
+  c2.globalAlpha = 1;
+
+  // 顶部品牌与标题
+  c2.textAlign = 'center';
+  c2.fillStyle = '#cbbce8';
+  c2.font = '26px "Noto Serif SC", serif';
+  c2.fillText('南开滨海 · 文体部', W / 2, 120);
+  const titleG = c2.createLinearGradient(0, 150, 0, 220);
+  titleG.addColorStop(0, '#e8dff5'); titleG.addColorStop(1, '#9d8fc4');
+  c2.fillStyle = titleG;
+  c2.font = '900 46px "Noto Serif SC", serif';
+  c2.fillText('人格测评结果', W / 2, 195);
+
+  // 中央玻璃卡
+  posterRoundRect(c2, 80, 250, 920, 820, 36);
+  c2.fillStyle = 'rgba(255,255,255,0.08)';
+  c2.fill();
+  c2.strokeStyle = 'rgba(255,255,255,0.18)'; c2.lineWidth = 1.5; c2.stroke();
+
+  // 徽章（圆形裁切）
+  c2.save();
+  c2.beginPath(); c2.arc(W / 2, 372, 82, 0, Math.PI * 2); c2.clip();
+  c2.drawImage(badgeImg, W / 2 - 82, 290, 164, 164);
+  c2.restore();
+
+  // 人格名 / 强项 / 昵称
+  c2.textAlign = 'center';
+  const nickG = c2.createLinearGradient(0, 450, 0, 520);
+  nickG.addColorStop(0, '#e8dff5'); nickG.addColorStop(1, '#9d8fc4');
+  c2.fillStyle = nickG;
+  c2.font = '900 54px "Noto Serif SC", serif';
+  c2.fillText(roleName, W / 2, 500);
+  c2.fillStyle = '#b8a5e0';
+  c2.font = '26px "Noto Serif SC", serif';
+  c2.fillText(`你的强项：${topCodes}`, W / 2, 552);
+  c2.fillStyle = '#d9d0ec';
+  c2.font = '23px "Noto Serif SC", serif';
+  c2.fillText(`昵称：${nick}`, W / 2, 596);
+
+  // 四项条形
+  let y = 660;
+  lastResult.detail.forEach(d => {
+    c2.textAlign = 'left';
+    c2.fillStyle = '#cbbce8'; c2.font = '26px "Noto Serif SC", serif';
+    c2.fillText(d.sk.name, 150, y + 28);
+    c2.textAlign = 'right';
+    c2.fillStyle = '#e8dff5'; c2.fillText(`${d.ratio}%`, 930, y + 28);
+    posterRoundRect(c2, 150, y + 44, 780, 14, 7);
+    c2.fillStyle = 'rgba(255,255,255,0.12)'; c2.fill();
+    const bw = 780 * d.ratio / 100;
+    if (bw > 0) {
+      const bar = c2.createLinearGradient(150, 0, 930, 0);
+      bar.addColorStop(0, '#6b5b8e'); bar.addColorStop(1, '#b8a5e0');
+      posterRoundRect(c2, 150, y + 44, bw, 14, 7);
+      c2.fillStyle = bar; c2.fill();
+    }
+    y += 76;
+  });
+
+  // 分工 / 成长建议（卡下方）
+  let ty = 1100;
+  const drawBlock = (label, items, startY) => {
+    let yy = startY;
+    c2.textAlign = 'left';
+    c2.fillStyle = '#b8a5e0'; c2.font = '700 24px "Noto Serif SC", serif';
+    c2.fillText(label, 150, yy); yy += 38;
+    c2.fillStyle = '#d9d0ec'; c2.font = '23px "Noto Serif SC", serif';
+    items.forEach(it => {
+      posterWrap(c2, it, 780).forEach(line => { c2.fillText(`· ${line}`, 150, yy); yy += 34; });
+    });
+    return yy;
+  };
+  ty = drawBlock('适合分工', roles, ty);
+  ty = drawBlock('成长方向', growths, ty + 16);
+
+  // 底部二维码与官网
+  const qr = 176, qx = (W - qr) / 2, qy = 1320;
+  posterRoundRect(c2, qx - 14, qy - 14, qr + 28, qr + 28, 28);
+  c2.fillStyle = 'rgba(255,255,255,0.95)'; c2.fill();
+  c2.drawImage(qrImg, qx, qy, qr, qr);
+  c2.textAlign = 'center';
+  c2.fillStyle = '#e8dff5'; c2.font = '24px "Noto Serif SC", serif';
+  c2.fillText('扫码进入文体部官网', W / 2, qy + qr + 48);
+  c2.fillStyle = '#b8a5e0'; c2.font = '20px sans-serif';
+  c2.fillText('wantus.github.io/wenti', W / 2, qy + qr + 84);
+
+  const a = document.createElement('a');
+  a.download = `人格测评-${roleName}-${nick}.png`;
+  a.href = c.toDataURL('image/png');
+  a.click();
 }
 renderQuizStart();
 
