@@ -133,8 +133,6 @@ body {
   height: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 .feature-label {
   font-family: 'Noto Serif SC', serif;
@@ -146,11 +144,13 @@ body {
   background-clip: text;
 }
 .feature-pic {
-  width: 56px;
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  width: 50px;
   height: auto;
   object-fit: contain;
   opacity: 0.92;
-  flex-shrink: 0;
 }
 .flip-overlay {
   position: fixed;
@@ -589,14 +589,14 @@ body {
         <div class="feature-card" onclick="flipExpand('wen')">
           <div class="feature-content">
             <div class="feature-label">文</div>
-            <img class="feature-pic" src="assets/pig.png" alt="小猪">
           </div>
+          <img class="feature-pic" src="assets/pig.png" alt="小猪" width="50" height="35">
         </div>
         <div class="feature-card" onclick="flipExpand('ti')">
           <div class="feature-content">
             <div class="feature-label">体</div>
-            <img class="feature-pic" src="assets/pony.png" alt="小马">
           </div>
+          <img class="feature-pic" src="assets/pony.png" alt="小马" width="50" height="40">
         </div>
       </div>
 
