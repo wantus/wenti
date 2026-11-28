@@ -11,8 +11,8 @@ const DINGTALK_CONFIG = {
   }
 };
 
-// 统一后端写入中转（Pipedream → 钉钉表）
-const WEBHOOK_URL = 'https://eomertv3pec1bou.m.pipedream.net';
+// 统一后端写入中转（Vercel 函数 → 钉钉表）
+const WEBHOOK_URL = 'https://wenti-omega.vercel.app/api/submit';
 
 let _data = null;
 

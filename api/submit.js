@@ -1,9 +1,13 @@
 // Vercel 服务端中转：接收网页提交 → 调钉钉开放 API 写入 AI 表格
-// 运行时自带全局 fetch，无外部依赖。凭据优先读取环境变量，兜底常量仅用于首部署不阻断。
+// 运行时自带全局 fetch，无外部依赖。凭据只从环境变量读取，代码中不留存明文。
 
-const APP_KEY = process.env.DINGTALK_APP_KEY || 'ding7fv51jeosen3bjap';
-const APP_SECRET = process.env.DINGTALK_APP_SECRET || 'TwxHB2mpBUrnAi5N7L9CGLDWNGpavFjeLhiUPetJlbkZbBf7x0nNHlUmThnebpHv';
-const UNION_ID = process.env.DINGTALK_UNION_ID || 'tdNRTpKzlkOW3iShbstiP0eQiEiE';
+const APP_KEY = process.env.DINGTALK_APP_KEY;
+const APP_SECRET = process.env.DINGTALK_APP_SECRET;
+const UNION_ID = process.env.DINGTALK_UNION_ID;
+
+if (!APP_KEY || !APP_SECRET || !UNION_ID) {
+  throw new Error('缺少钉钉环境变量：DINGTALK_APP_KEY / DINGTALK_APP_SECRET / DINGTALK_UNION_ID');
+}
 
 const BASE_ID = 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4';
 const SHEET_MESSAGE = 'hERWDMS'; // 留言板
