@@ -143,15 +143,6 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-.feature-pic {
-  position: absolute;
-  right: 14px;
-  bottom: 10px;
-  width: 50px;
-  height: auto;
-  object-fit: contain;
-  opacity: 0.92;
-}
 .flip-overlay {
   position: fixed;
   top: 0;
@@ -200,6 +191,16 @@ body {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.6s ease;
+}
+.flip-modal-pet {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  width: 84px;
+  height: auto;
+  object-fit: contain;
+  z-index: 1;
+  pointer-events: none;
 }
 .flip-overlay.show .flip-modal-bg {
   opacity: 0.15;
@@ -590,13 +591,11 @@ body {
           <div class="feature-content">
             <div class="feature-label">文</div>
           </div>
-          <img class="feature-pic" src="assets/pig.png" alt="小猪" width="50" height="35">
         </div>
         <div class="feature-card" onclick="flipExpand('ti')">
           <div class="feature-content">
             <div class="feature-label">体</div>
           </div>
-          <img class="feature-pic" src="assets/pony.png" alt="小马" width="50" height="40">
         </div>
       </div>
 
@@ -627,6 +626,7 @@ body {
     <div class="flip-modal" id="flipModal">
       <span class="flip-close" onclick="flipClose()">&times;</span>
       <img id="flipModalBg" class="flip-modal-bg" alt="">
+      <img id="flipModalPet" class="flip-modal-pet" alt="">
       <div class="flip-modal-inner">
         <h3 id="flipModalTitle"></h3>
         <p id="flipModalText"></p>
@@ -743,14 +743,17 @@ function flipExpand(type) {
   const title = document.getElementById('flipModalTitle');
   const text = document.getElementById('flipModalText');
   const bg = document.getElementById('flipModalBg');
+  const pet = document.getElementById('flipModalPet');
   if (type === 'wen') {
     title.textContent = '文';
     text.innerHTML = '承办礼堂大部分活动，负责电脑控制、灯光操纵、音频调节、后台管理，用技术为舞台保驾护航：<br><br>元旦晚会、海棠节、舞蹈节、青莲杯、南开好声音、话剧节、中秋晚会、合唱节';
     bg.src = 'assets/bg-wen.jpg';
+    pet.src = 'assets/pig.png';
   } else {
     title.textContent = '体';
     text.innerHTML = '举办重大体育赛事，组织运动竞技，强健学生体魄，用运动点燃青春：<br><br>运动会、三六杯、五虎杯';
     bg.src = 'assets/bg-ti.jpg';
+    pet.src = 'assets/pony.png';
   }
   overlay.classList.add('show');
 }
