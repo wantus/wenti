@@ -212,6 +212,9 @@ body {
   font-size: 14px;
 }
 
+/* 列表容器常驻不带 .loading 的大留白，避免卡片被左右 padding 压窄 */
+#noticeList, #memberList, #galleryList, #logList, #messageList { padding: 0; }
+
 /* ---------- 入场动画 ---------- */
 @keyframes fadeInDown {
   from { opacity: 0; transform: translateY(-18px); }
