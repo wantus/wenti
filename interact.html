@@ -266,7 +266,7 @@
   </div>
 </div>
 
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script src="particles.js"></script>
 <script>
 /* ================= 视图切换 ================= */
@@ -446,7 +446,7 @@ async function submitAndGo() {
   const payload = { type: 'quiz', nickname, top: topCode, topName: lastResult.top.sk.name, roleName, topCodes, roles, growths, detail, scores, avatar };
   localStorage.setItem('myQuiz', JSON.stringify({ ...payload, time: Date.now() }));
   try {
-    await fetch(QUIZ_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    await fetch(QUIZ_WEBHOOK, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
   } catch (e) {}
   switchView('space');
 }
@@ -689,7 +689,8 @@ async function loadPeople() {
   try { records = await fetchRecords(DINGTALK_CONFIG.bases.quiz); } catch (e) {}
   const topCode = v => (v && typeof v === 'object') ? (v.name || 'C') : (v || 'C');
   const num = v => Number(v) || 0;
-  const visible = (records || []).filter(r => r['是否公开'] === true);
+  // 测评结果默认全部公开展示（连接流连接器不回写公开勾选，前端不再据此过滤）
+  const visible = records || [];
   let list = visible.map(r => {
     // 装扮优先取后端测评表的 性别/套装，缺失时回退默认
     const g = r['性别'];
@@ -999,17 +1000,16 @@ async function submitMessage() {
   if (!nickname || !content) { alert('请填写昵称和留言内容'); return; }
   btn.disabled = true; btn.textContent = '提交中...';
   try {
-    const resp = await fetch(MESSAGE_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nickname, message: content }) });
-    if (resp.ok) {
-      // 乐观更新：先插入本地列表并挂到自己小人头顶
-      const record = { '昵称': nickname, '内容': content };
-      visibleMessages.unshift(record);
-      rebuildMessageMap();
-      renderMessages();
-      attachBubbles();
-      document.getElementById('msgContent').value = '';
-      alert('留言提交成功！审核通过后会显示在页面上');
-    } else { alert('提交失败，请稍后再试'); }
+    // no-cors 响应不可读，按已发送做本地乐观更新
+    await fetch(MESSAGE_WEBHOOK, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'message', nickname, message: content }) });
+    // 乐观更新：先插入本地列表并挂到自己小人头顶
+    const record = { '昵称': nickname, '内容': content };
+    visibleMessages.unshift(record);
+    rebuildMessageMap();
+    renderMessages();
+    attachBubbles();
+    document.getElementById('msgContent').value = '';
+    alert('留言已提交！审核通过后会显示在页面上');
   } catch (e) { alert('网络错误，请稍后再试'); }
   finally { btn.disabled = false; btn.textContent = '提交留言'; }
 }

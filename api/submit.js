@@ -1,4 +1,6 @@
-// Vercel 服务端中转：接收网页提交 → 调钉钉开放 API 写入 AI 表格
+// 【已弃用，仅作备选】原 Vercel 服务端中转：接收网页提交 → 调钉钉开放 API 写入 AI 表格。
+// 现线上写入中转已切换为钉钉官方连接流（见 config.js 的 WEBHOOK_URL）。
+// 本文件保留三分支逻辑，供后续迁移到国内云函数（腾讯云 SCF / 阿里云 FC）时复用。
 // 运行时自带全局 fetch，无外部依赖。凭据只从环境变量读取，代码中不留存明文。
 
 const APP_KEY = process.env.DINGTALK_APP_KEY;

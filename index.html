@@ -618,7 +618,7 @@ body {
     </div>
   </div>
 </div>
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script src="particles.js"></script>
 <script>
 // 打字机转场动画
@@ -774,7 +774,8 @@ async function loadStats() {
       fetchRecords(DINGTALK_CONFIG.bases.quiz),
       fetchRecords(DINGTALK_CONFIG.bases.message)
     ]);
-    const qv = quiz.filter(r => r['是否公开'] === true).length;
+    // 测评结果默认全部公开展示；留言仍需审核通过（是否公开=true）才计数
+    const qv = quiz.length;
     const mv = msg.filter(r => r['是否公开'] === true).length;
     document.getElementById('statMembers').textContent = members.length;
     document.getElementById('statQuiz').textContent = qv;

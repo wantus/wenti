@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 import json, urllib.request, os
 
-APP_KEY = os.environ.get('DINGTALK_APP_KEY', 'ding7fv51jeosen3bjap')
-APP_SECRET = os.environ.get('DINGTALK_APP_SECRET', 'TwxHB2mpBUrnAi5N7L9CGLDWNGpavFjeLhiUPetJlbkZbBf7x0nNHlUmThnebpHv')
-UNION_ID = 'tdNRTpKzlkOW3iShbstiP0eQiEiE'
+APP_KEY = os.environ.get('DINGTALK_APP_KEY')
+APP_SECRET = os.environ.get('DINGTALK_APP_SECRET')
+# operatorId 非写入库凭据（写库仍需 accessToken），保留默认值以便本地/Actions 直跑
+UNION_ID = os.environ.get('DINGTALK_UNION_ID', 'tdNRTpKzlkOW3iShbstiP0eQiEiE')
+if not APP_KEY or not APP_SECRET:
+    raise SystemExit('缺少环境变量 DINGTALK_APP_KEY / DINGTALK_APP_SECRET')
 SHEET_ID = 'hERWDMS'
 
 BASES = {

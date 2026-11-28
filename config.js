@@ -11,8 +11,8 @@ const DINGTALK_CONFIG = {
   }
 };
 
-// 统一后端写入中转（Vercel 函数 → 钉钉表）
-const WEBHOOK_URL = 'https://wenti-omega.vercel.app/api/submit';
+// 统一后端写入中转（钉钉官方连接流 → 钉钉 AI 表格，国内直连）
+const WEBHOOK_URL = 'https://connector.dingtalk.com/webhook/flow/4a125be9cac5f9451088dc67';
 
 let _data = null;
 
@@ -28,9 +28,11 @@ async function fetchRecords(type) {
 async function trackPageView(page) {
   try {
     const path = location.pathname.split('/').pop() || 'index.html';
+    // 连接流 webhook 不返回 CORS 头，用 no-cors 简单请求（text/plain）直发；响应不读取
     await fetch(WEBHOOK_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({
         type: 'pv',
         page: page || path,
