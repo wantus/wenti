@@ -36,6 +36,9 @@
 .cover-wrap p { color: var(--text-light); font-size: 15px; max-width: 480px; margin: 0 auto; line-height: 1.9; }
 .intro-meta { display: flex; gap: 12px; justify-content: center; margin: 22px 0 26px; flex-wrap: wrap; }
 .intro-meta .chip { font-size: 13px; color: var(--primary-light); background: rgba(107,91,142,0.12); padding: 8px 16px; border-radius: 100px; }
+.qr-card { width: 176px; margin: 22px auto 0; }
+.qr-card img { width: 100%; border-radius: 18px; border: 1px solid rgba(184,165,224,0.25); }
+.qr-cap { margin-top: 10px; font-size: 12.5px; color: var(--text-light); letter-spacing: 1px; }
 
 /* 步骤指示 */
 .steps { display: flex; gap: 8px; justify-content: center; margin-bottom: 26px; flex-wrap: wrap; }
@@ -224,6 +227,10 @@ function renderCover() {
         <span class="chip">约 5 分钟</span>
         <span class="chip">25 道情境小题</span>
         <span class="chip">可写活动建议</span>
+      </div>
+      <div class="qr-card">
+        <img src="assets/qrcode-survey.png" alt="内部问卷访问二维码">
+        <div class="qr-cap">扫码填写 · 内部专用</div>
       </div>
       <button class="btn-primary" onclick="renderInfo()">开始填写</button>
     </div>`;
