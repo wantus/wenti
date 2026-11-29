@@ -336,7 +336,8 @@ function skillBars(t, s, w, c) {
 
 async function loadMembers() {
   try {
-    const records = await fetchRecords(DINGTALK_CONFIG.bases.members);
+    const records = (await fetchRecords(DINGTALK_CONFIG.bases.members))
+      .filter(r => r['隐藏'] !== '是'); // 表格标记「隐藏=是」的成员不在网页展示，数据保留
     if (records.length === 0) {
       document.getElementById('memberList').innerHTML = '<div class="loading">暂无成员</div>';
       return;
