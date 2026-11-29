@@ -478,13 +478,16 @@ async function saveResultImage() {
   const topCodes = rank.slice(0, 2).map(x => x.sk.name).join(' · ');
   const roles = rank.slice(0, 2).map(x => ROLE_MAP[x.sk.code]);
   const growths = rank.slice(-2).map(x => GROWTH_MAP[x.sk.code]);
-  let badgeImg;
+  let badgeImg, qrImg;
   try {
     await document.fonts.ready;
-    badgeImg = await loadPosterImage(`assets/badge-${topCode}.png`);
+    [badgeImg, qrImg] = await Promise.all([
+      loadPosterImage(`assets/badge-${topCode}.png`),
+      loadPosterImage('assets/qrcode.png')
+    ]);
   } catch (e) { alert('分享图生成失败，请重试一次'); return; }
 
-  const W = 1080, H = 1500;
+  const W = 1080, H = 1620;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const c2 = c.getContext('2d');
@@ -572,7 +575,7 @@ async function saveResultImage() {
   });
 
   // 分工 / 成长建议（卡下方）
-  let ty = 1080;
+  let ty = 1050;
   const drawBlock = (label, items, startY) => {
     let yy = startY;
     c2.textAlign = 'left';
@@ -587,11 +590,18 @@ async function saveResultImage() {
   ty = drawBlock('适合分工', roles, ty);
   ty = drawBlock('成长方向', growths, ty + 16);
 
-  // 底部落款
+  // 底部 slogan + 官网二维码
   c2.textAlign = 'center';
+  c2.fillStyle = '#e8dff5';
+  c2.font = '700 30px "Noto Serif SC", serif';
+  c2.fillText('想测测你的文体人格？', W / 2, 1300);
+  const qr = 176, qx = (W - qr) / 2, qy = 1340;
+  posterRoundRect(c2, qx - 14, qy - 14, qr + 28, qr + 28, 28);
+  c2.fillStyle = 'rgba(255,255,255,0.95)'; c2.fill();
+  c2.drawImage(qrImg, qx, qy, qr, qr);
   c2.fillStyle = '#b8a5e0';
-  c2.font = '22px "Noto Serif SC", serif';
-  c2.fillText('内部问卷 · 结果仅作部内参考', W / 2, H - 90);
+  c2.font = '20px sans-serif';
+  c2.fillText('wantus.github.io/wenti', W / 2, qy + qr + 48);
 
   const dataURL = c.toDataURL('image/png');
   openPosterPreview(dataURL, `内部测评-${roleName}-${info.name}.png`);
