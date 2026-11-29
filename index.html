@@ -775,9 +775,9 @@ async function loadStats() {
       fetchRecords(DINGTALK_CONFIG.bases.survey),
       fetchRecords(DINGTALK_CONFIG.bases.message)
     ]);
-    // 参与测评 = 公开测评结果 + 内部问卷提交，合并计数；留言仍需审核通过（是否公开=true）才计数
+    // 参与测评 = 公开测评结果 + 内部问卷提交，合并计数；留言提交后直接展示、全部计入
     const qv = quiz.length + survey.length;
-    const mv = msg.filter(r => r['是否公开'] === true).length;
+    const mv = msg.length;
     document.getElementById('statMembers').textContent = members.length;
     document.getElementById('statQuiz').textContent = qv;
     document.getElementById('statMsg').textContent = mv;

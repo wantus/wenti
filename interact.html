@@ -989,7 +989,7 @@ function normalizeName(n) { return (n || '').trim(); }
 async function fetchMessages() {
   let records = [];
   try { records = await fetchRecords(DINGTALK_CONFIG.bases.message); } catch (e) {}
-  visibleMessages = (records || []).filter(r => r['是否公开'] === true);
+  visibleMessages = records || [];
   rebuildMessageMap();
 }
 
@@ -1053,7 +1053,7 @@ async function submitMessage() {
     renderMessages();
     attachBubbles();
     document.getElementById('msgContent').value = '';
-    alert('留言已提交！审核通过后会显示在页面上');
+    alert('留言已提交，已显示在页面上');
   } catch (e) { alert('网络错误，请稍后再试'); }
   finally { btn.disabled = false; btn.textContent = '提交留言'; }
 }
