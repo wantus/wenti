@@ -21,7 +21,46 @@ jobs:
           DINGTALK_APP_KEY: ${{ secrets.DINGTALK_APP_KEY }}
           DINGTALK_APP_SECRET: ${{ secrets.DINGTALK_APP_SECRET }}
         run: python3 fetch_data.py
+      - name: 判断是否需要提交
+        id: diff
+        run: |
+          # 完全没变化：直接跳过
+          if git diff --quiet -- data.json; then
+            echo "无变化，跳过提交"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # 去掉访问计数 pv 再比一次：只有 PV 在涨时不算业务数据变化
+          BUSINESS_SAME=$(python3 - <<'PY'
+          import json, subprocess
+          old = json.loads(subprocess.run(['git', 'show', 'HEAD:data.json'],
+                                          capture_output=True, text=True).stdout or '{}')
+          new = json.load(open('data.json', encoding='utf-8'))
+          old.pop('pv', None)
+          new.pop('pv', None)
+          print(1 if old == new else 0)
+          PY
+          )
+
+          # 距上一次提交多久（分钟）
+          AGE_MIN=$(python3 - <<'PY'
+          import subprocess, time
+          ts = int(subprocess.run(['git', 'log', '-1', '--format=%ct', 'HEAD'],
+                                  capture_output=True, text=True).stdout.strip())
+          print(int((time.time() - ts) // 60))
+          PY
+          )
+
+          if [ "$BUSINESS_SAME" = "1" ] && [ "$AGE_MIN" -lt 60 ]; then
+            echo "仅访问计数变化（上次提交 ${AGE_MIN} 分钟前），跳过提交"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "数据有变化，准备提交"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: 提交 data.json
+        if: steps.diff.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
