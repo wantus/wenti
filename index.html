@@ -599,6 +599,8 @@ body {
         <div class="stat-div"></div>
         <div class="stat"><span class="stat-num" id="statQuiz">–</span><span class="stat-label">参与测评</span></div>
         <div class="stat-div"></div>
+        <div class="stat"><span class="stat-num" id="statSurvey">–</span><span class="stat-label">内部问卷</span></div>
+        <div class="stat-div"></div>
         <div class="stat"><span class="stat-num" id="statMsg">–</span><span class="stat-label">留言</span></div>
       </div>
 
@@ -618,7 +620,7 @@ body {
     </div>
   </div>
 </div>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="particles.js"></script>
 <script>
 // 打字机转场动画
@@ -769,16 +771,19 @@ loadNotices();
 // 后端统计条：成员数 / 参与测评 / 留言数，全部由后端数据实时计算
 async function loadStats() {
   try {
-    const [members, quiz, msg] = await Promise.all([
+    const [members, quiz, survey, msg] = await Promise.all([
       fetchRecords(DINGTALK_CONFIG.bases.members),
       fetchRecords(DINGTALK_CONFIG.bases.quiz),
+      fetchRecords(DINGTALK_CONFIG.bases.survey),
       fetchRecords(DINGTALK_CONFIG.bases.message)
     ]);
     // 测评结果默认全部公开展示；留言仍需审核通过（是否公开=true）才计数
     const qv = quiz.length;
+    const sv = survey.length;
     const mv = msg.filter(r => r['是否公开'] === true).length;
     document.getElementById('statMembers').textContent = members.length;
     document.getElementById('statQuiz').textContent = qv;
+    document.getElementById('statSurvey').textContent = sv;
     document.getElementById('statMsg').textContent = mv;
   } catch (e) {}
 }

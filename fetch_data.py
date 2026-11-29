@@ -17,6 +17,8 @@ BASES = {
     'message': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': SHEET_ID},
     # 测评结果表：与留言板同一篇 AI 表格文档下的独立数据表
     'quiz': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': 'yakIHon'},
+    # 内部问卷表：仅取提交条数，个人信息不写入公开快照
+    'survey': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': 'JtSG2QT', 'countOnly': True},
     # 访问记录表：统计本站访问量（记录条数即 PV）
     'pv': {'base': 'OG9lyrgJPG63qRlBiPpG6QgBVzN67Mw4', 'sheet': 'Zce7zlr'}
 }
@@ -48,8 +50,10 @@ def main():
             result[name] = []
             print(f'{name}: 未配置，跳过')
             continue
-        result[name] = list_records(token, cfg['base'], cfg['sheet'])
-        print(f'{name}: {len(result[name])} 条记录')
+        records = list_records(token, cfg['base'], cfg['sheet'])
+        # countOnly 表只保留条数占位，不落任何个人字段到公开快照
+        result[name] = [{} for _ in records] if cfg.get('countOnly') else records
+        print(f'{name}: {len(records)} 条记录')
     
     with open('data.json', 'w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)

@@ -7,6 +7,7 @@ const DINGTALK_CONFIG = {
     log: 'log',
     message: 'message',
     quiz: 'quiz',
+    survey: 'survey',
     pv: 'pv'
   }
 };
