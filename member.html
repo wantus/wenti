@@ -342,18 +342,24 @@ async function loadMembers() {
       const s = Number(r['统筹']) || 0;
       const w = Number(r['外联']) || 0;
       const c = Number(r['创想']) || 0;
+      // 表格里没有任何技能数据时，不渲染技能条和徽章；其他字段同理，没数据就不显示
+      const hasSkills = ['技控', '统筹', '外联', '创想'].some(k => {
+        const v = r[k];
+        return v !== undefined && v !== null && v !== '' && !isNaN(Number(v));
+      });
       const top = topCode(t, s, w, c);
       const initial = (r['姓名'] || '?').charAt(0);
       return `<div class="card">
         <div class="avatar">${initial}</div>
         <h3>${r['姓名'] || ''}${r['类型'] ? `<span class="type-badge">${r['类型']}</span>` : ''}</h3>
-        <div class="cls">${r['班级'] || ''}</div>
-        <div class="hobby">${r['爱好'] || ''}</div>
+        ${r['班级'] ? `<div class="cls">${r['班级']}</div>` : ''}
+        ${r['爱好'] ? `<div class="hobby">${r['爱好']}</div>` : ''}
+        ${hasSkills ? `
         ${skillBars(t, s, w, c)}
         <div class="medal-wrap">
           <img class="skill-medal" src="${SKILL_IMG[top]}" alt="${SKILL_NAME[top]}">
           <span class="medal-name">${SKILL_NAME[top]}</span>
-        </div>
+        </div>` : ''}
       </div>`;
     }).join('') + '</div>';
   } catch (e) {
