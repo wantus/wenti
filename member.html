@@ -15,6 +15,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
+  align-items: start; /* 卡片高度随内容，不再被同行高卡片撑出空白 */
 }
 .card {
   background: var(--bg-card);
@@ -61,6 +62,9 @@
   color: var(--text-light);
   margin-bottom: 20px;
 }
+/* 职务是卡片最后一项时去掉多余下间距，避免底部留白 */
+.card .hobby:last-child { margin-bottom: 0; }
+.card .cls:last-child { margin-bottom: 0; }
 .type-badge {
   display: inline-block;
   margin-left: 8px;
