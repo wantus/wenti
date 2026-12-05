@@ -123,7 +123,16 @@
       "类型": "外联先锋"
     }
   ],
-  "gallery": [],
+  "gallery": [
+    {
+      "是否显示": true,
+      "排序": "100",
+      "图片链接": "https://wantus.github.io/wenti/assets/photos/council-10th-1st-meeting.jpg",
+      "发布日期": 1796227200000,
+      "标题": "第十届学生会第一次全体会议",
+      "描述": "2026.12.3 · 全体成员合影"
+    }
+  ],
   "log": [
     {
       "是否显示": true,
