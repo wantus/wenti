@@ -326,9 +326,9 @@ function skillBars(t, s, w, c) {
       <div style="display:flex; align-items:center; margin-bottom:10px;">
         <span style="width:36px; font-size:13px; color:var(--text-light);">${sk.label}</span>
         <div style="flex:1; height:6px; background:rgba(107,91,142,0.15); border-radius:100px; margin:0 10px; overflow:hidden;">
-          <div style="height:100%; width:${sk.val/5*100}%; background:linear-gradient(90deg, #6b5b8e, #9d8fc4); border-radius:100px;"></div>
+          <div style="height:100%; width:${Math.max(0, Math.min(100, Number(sk.val) || 0))}%; background:linear-gradient(90deg, #6b5b8e, #9d8fc4); border-radius:100px;"></div>
         </div>
-        <span style="width:20px; font-size:13px; color:var(--primary); font-weight:600; text-align:right;">${sk.val}</span>
+        <span style="width:28px; font-size:13px; color:var(--primary); font-weight:600; text-align:right;">${sk.val}%</span>
       </div>
     `).join('')}
   </div>`;
